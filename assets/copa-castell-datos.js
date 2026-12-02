@@ -1517,7 +1517,14 @@ window.CopaCastellData = {
     {"round": 13, "stage": "BRONCE", "home": "España", "away": "Venezuela", "status": "scheduled", "date": "2026-11-19", "time": "21:30"},
     {"round": 13, "stage": "ORO", "phase": "SEMIFINAL", "home": "Noruega", "away": "Ecuador", "status": "scheduled", "date": "2026-11-20", "time": "19:30"},
     {"round": 13, "stage": "PLATA", "phase": "SEMIFINAL", "home": "Cabo Verde", "away": "Egipto", "status": "scheduled", "date": "2026-11-20", "time": "20:30"},
-    {"round": 13, "stage": "PLATA", "phase": "SEMIFINAL", "home": "Marruecos", "away": "Japón", "status": "scheduled", "date": "2026-11-20", "time": "21:30"}
+    {"round": 13, "stage": "PLATA", "phase": "SEMIFINAL", "home": "Marruecos", "away": "Japón", "status": "scheduled", "date": "2026-11-20", "time": "21:30"},
+    {"round": 14, "stage": "MUNDIAL_CASTELL", "phase": "DEFINICION", "home": "Venezuela", "away": "Alemania", "status": "scheduled", "date": "2026-12-05", "time": "14:00"},
+    {"round": 14, "stage": "BRONCE_FINAL", "phase": "TERCER_PUESTO", "home": "Brasil", "away": "España", "status": "scheduled", "date": "2026-12-05", "time": "15:00"},
+    {"round": 14, "stage": "BRONCE_FINAL", "phase": "FINAL", "home": "Uruguay", "away": "Colombia", "status": "scheduled", "date": "2026-12-05", "time": "16:00"},
+    {"round": 14, "stage": "PLATA", "phase": "TERCER_PUESTO", "home": "Japón", "away": "Egipto", "status": "scheduled", "date": "2026-12-05", "time": "17:00"},
+    {"round": 14, "stage": "PLATA", "phase": "FINAL", "home": "Cabo Verde", "away": "Marruecos", "status": "scheduled", "date": "2026-12-05", "time": "18:00"},
+    {"round": 14, "stage": "ORO", "phase": "TERCER_PUESTO", "home": "Noruega", "away": "Francia", "status": "scheduled", "date": "2026-12-05", "time": "19:00"},
+    {"round": 14, "stage": "ORO", "phase": "FINAL", "home": "Portugal", "away": "Ecuador", "status": "scheduled", "date": "2026-12-05", "time": "21:40"}
   ],
   "scorers": [
     {

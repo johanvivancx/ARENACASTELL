@@ -15,6 +15,10 @@
   color: #f7f5ee;
 }
 
+.finales-promo-section:has(.finales-programa) { border: 1px solid #8b713b; border-radius: 16px; background: #15191a; overflow: hidden; }
+.finales-promo-section:has(.finales-programa) > .finales-promo { border: 0; border-radius: 0; }
+.finales-promo-section .finales-programa { margin: 0; border: 0; border-top: 1px solid #776236; border-radius: 0; }
+
 .finales-promo-copy h2 {
   margin: .5rem 0 1rem;
   font-size: clamp(2rem, 4vw, 3.5rem);
@@ -37,6 +41,10 @@
 .finales-programa-list time, .finales-programa-time { color: #efcf83; font-weight: 750; }
 .finales-programa-list strong, .finales-programa-list span:not(.finales-programa-time) { display: block; }
 .finales-programa-list span:not(.finales-programa-time) { margin-top: .2rem; color: #cdd6d6; font-size: .9rem; }
+.finales-programa-list .finales-programa-match { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .65rem; }
+.finales-programa-list .finales-programa-match span { display: inline-flex; align-items: center; gap: .4rem; margin: 0; color: inherit; font-size: inherit; }
+.finales-programa-match img { width: 28px; height: 19px; object-fit: cover; border-radius: 2px; }
+.finales-programa-list .finales-programa-match .finales-programa-vs { color: #efcf83; font-size: .85em; }
 .finales-programa-list .finales-programa-final { border-color: #947541; background: #242014; }
 .finales-programa-list .finales-programa-show { border-color: #586d60; }
 .finales-programa-note { line-height: 1.6; color: #ead09a; }

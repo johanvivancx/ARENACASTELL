@@ -15,8 +15,8 @@
     : name;
   const flags = {'Argentina':'ar','Brasil':'br','Cabo Verde':'cv','Colombia':'co','Ecuador':'ec','Egipto':'eg','Francia':'fr','Alemania':'de','Japón':'jp','Marruecos':'ma','Noruega':'no','Portugal':'pt','España':'es','Uruguay':'uy','Venezuela':'ve'};
   const stageLabels = {FASE1: 'Primera fase', GRUPO_A: 'Fase 2 · Grupo 1',
-    GRUPO_B: 'Fase 2 · Grupo 2', BRONCE: 'Copa Bronce · grupo único', ORO: 'Copa Oro', PLATA: 'Copa Plata'};
-  const matchStageLabel = match => `${match.phase === 'SEMIFINAL' ? 'Semifinal · ' : ''}${stageLabels[match.stage || 'FASE1'] || match.stage}`;
+    GRUPO_B: 'Fase 2 · Grupo 2', BRONCE: 'Copa Bronce · grupo único', BRONCE_FINAL: 'Copa Bronce', MUNDIAL_CASTELL: 'Copa Mundial Castell', ORO: 'Copa Oro', PLATA: 'Copa Plata'};
+  const matchStageLabel = match => `${({SEMIFINAL: 'Semifinal · ', FINAL: 'Final · ', TERCER_PUESTO: 'Tercer y cuarto puesto · '})[match.phase] || ''}${stageLabels[match.stage || 'FASE1'] || match.stage}`;
   const flag = country => {
     const image = element('img');
     image.src = `../assets/banderas/${flags[country]}.png`;

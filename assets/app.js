@@ -1222,7 +1222,7 @@ async function initCopaResults() {
     $("#copa-finish").disabled = !fixture.result;
     $("#copa-finish").textContent = finished ? "Corregir resultado final" : "Finalizar y publicar resultado";
     $("#copa-result-status").textContent = finished
-      ? `Finalizado ${fixture.result.homeGoals}–${fixture.result.awayGoals}. Este partido ya suma en posiciones y goleadores. Puedes corregir el acta aquí.`
+      ? `Finalizado ${fixture.result.homeGoals}–${fixture.result.awayGoals}. ${fixture.phase ? "Los goles cuentan para goleadores y el resultado queda en esta definición." : "Este partido suma en posiciones y goleadores."} Puedes corregir el acta aquí.`
       : live
         ? `EN JUEGO · ${fixture.result.homeGoals}–${fixture.result.awayGoals}. Actualizado por ${fixture.result.registrado_por || "administración"}. El marcador se ve en Torneos; la tabla y goleadores esperan al final.`
         : "Programado. Al iniciar se publicará 0–0; el partido aún no sumará puntos ni goleadores.";
