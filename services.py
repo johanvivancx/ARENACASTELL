@@ -27,6 +27,9 @@ TZ = ZoneInfo("America/Guayaquil")
 OCTOBER_PROMO_START = date(2026, 10, 1)
 OCTOBER_PROMO_END = date(2026, 10, 31)
 OCTOBER_PROMO_HOURLY_RATE = Decimal("20.00")
+DECEMBER_PROMO_START = date(2026, 12, 1)
+DECEMBER_PROMO_END = date(2026, 12, 31)
+DECEMBER_PROMO_HOURLY_RATE = Decimal("23.00")
 METHODS = {"TRANSFERENCIA", "EFECTIVO"}
 EXPENSE_CATEGORIES = {"RESERVAS", "TORNEOS", "SUPER_CHACA"}
 
@@ -270,6 +273,11 @@ def catalogo(conn):
             "hasta": OCTOBER_PROMO_END,
             "tarifa_hora": str(OCTOBER_PROMO_HOURLY_RATE),
         },
+        "promocion_diciembre": {
+            "desde": DECEMBER_PROMO_START,
+            "hasta": DECEMBER_PROMO_END,
+            "tarifa_hora": str(DECEMBER_PROMO_HOURLY_RATE),
+        },
     }
 
 
@@ -312,6 +320,8 @@ def tarifa_reserva(court, tipo, day):
     """La promoción se aplica a la fecha de juego, solo para cancha por hora."""
     if tipo == "HORA" and OCTOBER_PROMO_START <= day <= OCTOBER_PROMO_END:
         return {**dict(court), "tarifa_hora": OCTOBER_PROMO_HOURLY_RATE}
+    if tipo == "HORA" and DECEMBER_PROMO_START <= day <= DECEMBER_PROMO_END:
+        return {**dict(court), "tarifa_hora": DECEMBER_PROMO_HOURLY_RATE}
     return court
 
 

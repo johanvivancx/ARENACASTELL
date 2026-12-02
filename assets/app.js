@@ -37,18 +37,23 @@ const money = (value) =>
 
 // Mantiene la vista previa alineada con la tarifa que calcula el servidor.
 function hourlyPromoApplies(day, type = "HORA") {
-  const promo = catalog?.promocion_octubre;
-  return type === "HORA" && Boolean(day && promo && day >= promo.desde && day <= promo.hasta);
+  return type === "HORA" && Boolean(hourlyPromoFor(day));
+}
+
+function hourlyPromoFor(day) {
+  return [catalog?.promocion_octubre, catalog?.promocion_diciembre]
+    .find((promo) => day && promo && day >= promo.desde && day <= promo.hasta);
 }
 
 function reservationRate(court, type, day) {
-  if (hourlyPromoApplies(day, type)) return Number(catalog.promocion_octubre.tarifa_hora);
+  if (hourlyPromoApplies(day, type)) return Number(hourlyPromoFor(day).tarifa_hora);
   return Number(court?.[{ HORA: "tarifa_hora", EVENTO: "tarifa_evento", CUMPLEANOS: "tarifa_cumpleanos" }[type]]);
 }
 
 function showOctoberPromo() {
   if (!catalog) return;
-  const campaignIsCurrent = hourlyPromoApplies(catalog.hoy);
+  const promo = catalog.promocion_octubre;
+  const campaignIsCurrent = Boolean(promo && catalog.hoy >= promo.desde && catalog.hoy <= promo.hasta);
   $$("[data-october-promo]").forEach((el) => { el.hidden = !campaignIsCurrent; });
   if (campaignIsCurrent) {
     const days = Math.round((Date.parse(`${catalog.promocion_octubre.hasta}T12:00:00-05:00`) - Date.parse(`${catalog.hoy}T12:00:00-05:00`)) / 86400000);
@@ -56,6 +61,12 @@ function showOctoberPromo() {
       el.textContent = days === 0 ? "Último día de promoción." : `Quedan ${days + 1} días, contando hoy.`;
     });
   }
+}
+
+function showDecemberPromo() {
+  const promo = catalog?.promocion_diciembre;
+  const active = Boolean(promo && catalog.hoy >= promo.desde && catalog.hoy <= promo.hasta);
+  $$("[data-december-promo]").forEach((el) => { el.hidden = !active; });
 }
 
 function initHome() {
@@ -441,7 +452,11 @@ function reservationSummary() {
   const type = $("#tipo_evento").value;
   const rate = reservationRate(court, type, $("#fecha").value);
   const promoNote = $("#reservation-promo-note");
-  if (promoNote) promoNote.hidden = !hourlyPromoApplies($("#fecha").value, type);
+  if (promoNote) {
+    const promo = hourlyPromoFor($("#fecha").value);
+    promoNote.hidden = !hourlyPromoApplies($("#fecha").value, type);
+    if (!promoNote.hidden) promoNote.textContent = `Promoción aplicada: ${money(promo.tarifa_hora)} por hora.`;
+  }
   const hour = $("input[name=hora]:checked")?.value;
   $("#summary-total").textContent = money(
     Number(rate) * Number($("#horas").value),
@@ -2171,10 +2186,11 @@ async function initialize() {
   const failure = results.find((r) => r.status === "rejected");
   if (failure) return;
   showOctoberPromo();
+  showDecemberPromo();
   initHome();
   $$("[data-price]").forEach((el) => {
     const value = el.dataset.price === "tarifa_hora" && hourlyPromoApplies(catalog.hoy)
-      ? catalog.promocion_octubre.tarifa_hora : catalog.canchas[0]?.[el.dataset.price];
+      ? hourlyPromoFor(catalog.hoy).tarifa_hora : catalog.canchas[0]?.[el.dataset.price];
     if (value) el.innerHTML = `${esc(money(value))}<small> / hora</small>`;
   });
   if ($("#birthday-package-total") && catalog.canchas[0])
