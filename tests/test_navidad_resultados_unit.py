@@ -1,7 +1,16 @@
 import pytest
+import re
+from pathlib import Path
 import navidad
 from models import ErrorValidacion
 from services import HTTPError
+
+
+def test_programacion_html_coincide_con_ids_del_servidor():
+    html = (Path(__file__).resolve().parents[1] / 'pages' / 'torneos.html').read_text(encoding='utf8')
+    ids = re.findall(r'data-fixture-id="([^"]+)"', html)
+    assert len(ids) == len(set(ids)) == 8
+    assert set(ids) == set(navidad.partidos_navidad())
 
 
 def test_tabla_solo_suma_finalizados_y_ordena_por_puntos():

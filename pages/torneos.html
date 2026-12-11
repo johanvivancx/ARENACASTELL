@@ -21,12 +21,13 @@
     <link rel="stylesheet" href="../assets/site-refined.css?v=20261112-equipos" />
     <link rel="stylesheet" href="../assets/torneos-redesign.css?v=20261211-tabla" />
     <link rel="stylesheet" href="../assets/finales-promo.css?v=20261201" />
+    <link rel="stylesheet" href="../assets/torneos-profesional.css?v=20261211-1" />
     <script src="../assets/copa-castell-datos.js?v=20261201-finales" defer></script>
     <script src="../assets/copa-castell.js?v=20261201-finales" defer></script>
     <!-- Funciones principales del sitio -->
     <script src="../assets/app.js?v=20261112-equipos" defer></script>
     <script src="../assets/torneos-ui.js?v=20261007-1" defer></script>
-    <script src="../assets/navidad-publico.js?v=20261211-1" defer></script>
+    <script src="../assets/navidad-publico.js?v=20261211-2" defer></script>
   </head>
 
   <body data-page="torneos">
@@ -99,26 +100,26 @@
         </nav>
 
         <h1>Torneos en Arena Castell</h1>
-        <p>Sigue el Cuadrangular Navideño y revive la Copa Castell Mundial de Clubes.</p>
+        <p>Partidos, posiciones y momentos que se viven en Arena Castell.</p>
       </div>
 
       <!-- Información de torneos -->
       <section class="container content-section" aria-label="Torneos y premiaciones">
         <nav class="tournament-index" aria-label="Torneos de esta página">
-          <a href="#cuadrangular-navideno"><span>★</span> Cuadrangular Navideño <small>En juego</small></a>
-          <a href="#navidad-posiciones"><span>01</span> Posiciones <small>Tabla única</small></a>
-          <a href="#mundial-campeones"><span>01</span> Mundial de Clubes <small>Finalizado</small></a>
-          <a href="#pasochoa-sexta"><span>02</span> Pasochoa Cup <small>Próxima edición</small></a>
-          <a href="#pasochoa-cup"><span>03</span> Edición anterior <small>Fotos y recuerdos</small></a>
+          <a href="#cuadrangular-navideno">Torneo actual</a>
+          <a href="#navidad-partidos">Partidos</a>
+          <a href="#navidad-posiciones">Posiciones</a>
+          <a href="#mundial-campeones">Mundial de Clubes</a>
+          <a href="#pasochoa-sexta">Pasochoa Cup</a>
         </nav>
         <section class="navidad-tournament" id="cuadrangular-navideno" aria-labelledby="navidad-title">
           <div class="navidad-tournament-copy">
-            <p class="eyebrow">FÚTBOL · PREMIOS · NAVIDAD</p>
+            <p class="eyebrow">TORNEO ACTUAL · ARENA CASTELL</p>
             <span class="tournament-live-status">En juego</span>
             <h2 id="navidad-title">Cuadrangular Navideño</h2>
             <p class="navidad-lead">El fútbol navideño ya está en marcha. Consulta los encuentros del viernes y sábado en Arena Castell.</p>
             <div class="navidad-details" aria-label="Información del Cuadrangular Navideño">
-              <div><small>Fechas</small><strong>11 y 12 de diciembre</strong><span>Diciembre de 2026</span></div>
+              <div><small>Jornada</small><strong>11 y 12</strong><span>Diciembre de 2026</span></div>
               <div><small>Inscripción</small><strong>Gratuita</strong><span>Por equipo</span></div>
               <div><small>Valores</small><strong>Arbitraje $10</strong><span>Entrada $1 · Parqueadero $1</span></div>
             </div>
@@ -132,20 +133,19 @@
           </figure>
         </section>
         <section class="navidad-schedule" id="navidad-partidos" aria-labelledby="navidad-partidos-title">
-          <p class="eyebrow">CUADRANGULAR NAVIDEÑO · HORA DE ECUADOR</p><h2 id="navidad-partidos-title">La programación</h2>
-          <p>Viernes y sábado nos encontramos en Arena Castell.</p>
+          <div class="navidad-section-head"><div><p class="eyebrow">CUADRANGULAR NAVIDEÑO · HORA DE ECUADOR</p><h2 id="navidad-partidos-title">Partidos y resultados</h2></div><p>Consulta la programación y sigue los marcadores de cada jornada.</p></div>
           <div class="navidad-days">
             <section><h3>Viernes 11 de diciembre</h3><ol>
-              <li><time>7:00 p. m.</time><span>La Última y Nos Vamos <b>vs.</b> Los Primates</span></li>
-              <li><time>8:00 p. m.</time><span>Súper Campeones <b>vs.</b> Titans F.C.</span></li>
-              <li><time>9:00 p. m.</time><span>La Última y Nos Vamos <b>vs.</b> Súper Campeones</span></li>
-              <li><time>10:00 p. m.</time><span>Titans F.C. <b>vs.</b> Los Primates</span></li>
+              <li data-fixture-id="navidad-2026:11:19:00"><time>7:00 p. m.</time><span>La Última y Nos Vamos <b>vs.</b> Los Primates</span></li>
+              <li data-fixture-id="navidad-2026:11:20:00"><time>8:00 p. m.</time><span>Súper Campeones <b>vs.</b> Titans F.C.</span></li>
+              <li data-fixture-id="navidad-2026:11:21:00"><time>9:00 p. m.</time><span>La Última y Nos Vamos <b>vs.</b> Súper Campeones</span></li>
+              <li data-fixture-id="navidad-2026:11:22:00"><time>10:00 p. m.</time><span>Titans F.C. <b>vs.</b> Los Primates</span></li>
             </ol></section>
             <section><h3>Sábado 12 de diciembre</h3><ol>
-              <li><time>5:30 p. m.</time><span>Los Ñaños <b>vs.</b> Los Mejores Hombres del Mundo</span></li>
-              <li><time>6:30 p. m.</time><span>Garra Charrúa <b>vs.</b> Los Gatitos</span></li>
-              <li><time>7:30 p. m.</time><span>Los Gatitos <b>vs.</b> Los Ñaños</span></li>
-              <li><time>8:30 p. m.</time><span>Garra Charrúa <b>vs.</b> Los Mejores Hombres del Mundo</span></li>
+              <li data-fixture-id="navidad-2026:12:17:30"><time>5:30 p. m.</time><span>Los Ñaños <b>vs.</b> Los Mejores Hombres del Mundo</span></li>
+              <li data-fixture-id="navidad-2026:12:18:30"><time>6:30 p. m.</time><span>Garra Charrúa <b>vs.</b> Los Gatitos</span></li>
+              <li data-fixture-id="navidad-2026:12:19:30"><time>7:30 p. m.</time><span>Los Gatitos <b>vs.</b> Los Ñaños</span></li>
+              <li data-fixture-id="navidad-2026:12:20:30"><time>8:30 p. m.</time><span>Garra Charrúa <b>vs.</b> Los Mejores Hombres del Mundo</span></li>
             </ol></section>
           </div>
         </section>
@@ -154,14 +154,15 @@
           <p class="navidad-standings-rule">Victoria: 3 puntos · Empate: 1 punto · Desempate: diferencia de goles y goles a favor.</p>
           <p id="navidad-table-message" role="status">Cargando la tabla de posiciones…</p>
           <div class="table-wrap navidad-table-wrap" tabindex="0" role="region" aria-label="Tabla de posiciones; desplázate para ver las columnas">
-            <table><caption>Tabla única del Cuadrangular Navideño</caption><thead><tr><th scope="col">Pos.</th><th scope="col">Equipo</th><th scope="col">PJ</th><th scope="col">PG</th><th scope="col">PE</th><th scope="col">PP</th><th scope="col">GF</th><th scope="col">GC</th><th scope="col">DG</th><th scope="col">PTS</th></tr></thead><tbody id="navidad-standings-body"></tbody></table>
+            <table><caption>Tabla única del Cuadrangular Navideño</caption><thead><tr><th scope="col">Pos.</th><th scope="col">Equipo</th><th scope="col">PTS</th><th scope="col">PJ</th><th scope="col">PG</th><th scope="col">PE</th><th scope="col">PP</th><th scope="col">GF</th><th scope="col">GC</th><th scope="col">DG</th></tr></thead><tbody id="navidad-standings-body"></tbody></table>
           </div>
           <p class="small-text muted">PJ: jugados · PG: ganados · PE: empatados · PP: perdidos · GF: goles a favor · GC: goles en contra · DG: diferencia de goles.</p>
         </section>
         <section class="campeones-2026" aria-labelledby="campeones-title">
           <p class="eyebrow">COPA CASTELL · MUNDIAL DE CLUBES 2026 · FINALIZADO</p>
           <h2 id="campeones-title">Nuestros campeones</h2>
-          <div class="campeones-grid"><article><small>COPA ORO</small><strong>Chancletas</strong><span>Portugal</span></article><article><small>COPA PLATA</small><strong>Los Gatitos</strong><span>Cabo Verde</span></article><article><small>COPA BRONCE</small><strong>Papas Chacas</strong><span>Uruguay</span></article></div>
+          <p>Los equipos que levantaron las copas en el Mundial de Clubes.</p>
+          <div class="campeones-grid"><article><small>COPA ORO</small><strong>Chancletas</strong><span><img src="../assets/banderas/pt.png" alt="" width="28" height="19" loading="lazy" /> Portugal</span></article><article><small>COPA PLATA</small><strong>Los Gatitos</strong><span><img src="../assets/banderas/cv.png" alt="" width="28" height="19" loading="lazy" /> Cabo Verde</span></article><article><small>COPA BRONCE</small><strong>Papas Chacas</strong><span><img src="../assets/banderas/uy.png" alt="" width="28" height="19" loading="lazy" /> Uruguay</span></article></div>
         </section>
         <section class="mundial-section" id="mundial-campeones" aria-labelledby="mundial-title">
           <div class="copa-section-heading"><div><p class="eyebrow">COPA CASTELL · TORNEO FINALIZADO</p><h2 id="mundial-title">Historial del Mundial de Clubes</h2></div><p>Consulta los resultados y estadísticas de la edición anterior.</p></div><details class="mundial-historico"><summary>Consultar el historial del torneo</summary>

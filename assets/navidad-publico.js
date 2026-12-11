@@ -1,7 +1,10 @@
 (() => {
   const body = document.getElementById('navidad-standings-body');
   const message = document.getElementById('navidad-table-message');
-  const fixtures = [...document.querySelectorAll('.navidad-days li')];
+  const fixtures = new Map([...document.querySelectorAll('.navidad-days [data-fixture-id]')].map((row) => [row.dataset.fixtureId, row]));
+  const logos = {'La Última y Nos Vamos':'la-ultima', 'Los Primates':'primates',
+    'Súper Campeones':'campeones', 'Titans F.C.':'titans', 'Los Ñaños':'nanos',
+    'Garra Charrúa':'charrua', 'Los Gatitos':'gatitos', 'Los Mejores Hombres del Mundo':'mejores'};
   if (!body || !message) return;
   const el = (tag, value, name) => {
     const node = document.createElement(tag);
@@ -16,15 +19,30 @@
       const data = await response.json();
       const rows = data.standings.map((team, index) => {
         const tr = el('tr');
-        [index + 1, team.equipo, team.pj, team.pg, team.pe, team.pp, team.gf, team.gc, team.dg > 0 ? `+${team.dg}` : team.dg, team.pts].forEach((value) => tr.append(el('td', String(value))));
+        [index + 1, team.equipo, team.pts, team.pj, team.pg, team.pe, team.pp, team.gf, team.gc, team.dg > 0 ? `+${team.dg}` : team.dg].forEach((value) => tr.append(el('td', String(value))));
         return tr;
       });
       body.replaceChildren(...rows);
       const completed = data.matches.filter((match) => match.result?.status === 'FINALIZADO').length;
       message.textContent = completed ? `${completed} ${completed === 1 ? 'partido finalizado' : 'partidos finalizados'} · Tabla actualizada` : 'Aún no hay resultados finalizados. La tabla se actualizará al publicar los marcadores.';
-      data.matches.forEach((match, index) => {
-        const row = fixtures[index];
+      data.matches.forEach((match) => {
+        const row = fixtures.get(match.id);
         if (!row) return;
+        if (!row.dataset.teamsReady) {
+          const pair = el('span', undefined, 'navidad-match-teams');
+          [match.home, match.away].forEach((team, i) => {
+            if (i) pair.append(el('span', 'vs.', 'navidad-match-versus'));
+            const entry = el('span', undefined, 'navidad-match-team');
+            if (logos[team]) {
+              const img = el('img'); img.src = `../assets/equipos-navidad/${logos[team]}.webp`;
+              img.alt = ''; img.width = 32; img.height = 32; img.loading = 'lazy';
+              entry.append(img);
+            }
+            entry.append(el('span', team)); pair.append(entry);
+          });
+          row.replaceChild(pair, row.querySelector('span'));
+          row.dataset.teamsReady = 'true';
+        }
         row.querySelector('.navidad-score')?.remove();
         if (match.result) {
           const score = el('strong', `${match.result.homeGoals} – ${match.result.awayGoals}`, 'navidad-score');
