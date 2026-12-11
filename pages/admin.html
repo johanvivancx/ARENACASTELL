@@ -25,7 +25,7 @@
     <script src="../assets/copa-inscripciones-admin.js?v=20261025-acuerdo-colombia" defer></script>
     <script src="../assets/copa-caja-admin.js?v=20261211-navidad" defer></script>
     <script src="../assets/restaurante-admin.js?v=20261026-restaurante" defer></script>
-    <script src="../assets/app.js?v=20261201-promocion" defer></script>
+    <script src="../assets/app.js?v=20261211-navidad-resultados" defer></script>
   </head>
 
   <body data-page="admin">
@@ -212,6 +212,20 @@
           </section>
 
           <section class="admin-workspace-section" id="admin-copa" aria-labelledby="copa-admin-title" hidden>
+            <section class="panel" aria-labelledby="navidad-admin-title">
+              <p class="eyebrow">TORNEO ACTUAL · CUADRANGULAR NAVIDEÑO</p>
+              <h2 id="navidad-admin-title">Resultados del Cuadrangular</h2>
+              <p class="small-text muted">Publica el marcador en vivo o finaliza el partido para actualizar la tabla única. También puedes corregir un resultado final.</p>
+              <form id="navidad-result-form" method="post">
+                <div class="field"><label for="navidad-fixture">Partido</label><select id="navidad-fixture" name="fixture_id" required></select></div>
+                <div class="form-grid"><div class="field"><label for="navidad-home" id="navidad-home-label">Goles local</label><input id="navidad-home" name="homeGoals" type="number" min="0" max="99" step="1" required /></div>
+                <div class="field"><label for="navidad-away" id="navidad-away-label">Goles visitante</label><input id="navidad-away" name="awayGoals" type="number" min="0" max="99" step="1" required /></div></div>
+                <input type="hidden" id="navidad-revision" name="revision" value="0" />
+                <p id="navidad-result-status" class="small-text muted" role="status">Cargando partidos…</p>
+                <div class="form-actions"><button class="btn secondary" id="navidad-live" type="submit" value="EN_JUEGO">Publicar en vivo</button><button class="btn" type="submit" value="FINALIZADO">Finalizar y publicar</button><button class="btn secondary" id="navidad-refresh" type="button">Actualizar lista</button></div>
+              </form>
+            </section>
+            <details class="panel"><summary>Mundial de Clubes · resultados anteriores</summary>
             <h2 id="copa-admin-title">Resultados de Copa Castell</h2>
             <p class="small-text muted">Inicia un partido, actualiza su marcador en vivo y finalízalo cuando termine. La página pública consulta cambios aproximadamente cada 15 segundos. Solo los partidos finalizados suman en posiciones y goleadores.</p>
             <details class="panel copa-schedule-panel" id="copa-schedule-details">
@@ -256,6 +270,7 @@
                 <button class="btn" id="copa-finish" type="submit" value="FINALIZADO" hidden>Finalizar y publicar resultado</button>
               </div>
             </form>
+            </details>
           </section>
 
           <section class="admin-workspace-section tournament-teams-admin" id="admin-equipos" aria-labelledby="admin-equipos-title" hidden>

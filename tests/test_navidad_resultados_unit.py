@@ -1,0 +1,70 @@
+import pytest
+import navidad
+from models import ErrorValidacion
+from services import HTTPError
+
+
+def test_tabla_solo_suma_finalizados_y_ordena_por_puntos():
+    fixtures = navidad.partidos_navidad()
+    ids = list(fixtures)
+    results = {
+        ids[0]: {'estado': 'FINALIZADO', 'goles_local': 3, 'goles_visitante': 1},
+        ids[1]: {'estado': 'FINALIZADO', 'goles_local': 2, 'goles_visitante': 2},
+        ids[2]: {'estado': 'EN_JUEGO', 'goles_local': 0, 'goles_visitante': 8},
+        'otro-torneo': {'estado': 'FINALIZADO', 'goles_local': 50, 'goles_visitante': 0},
+    }
+    rows = navidad.clasificacion(fixtures, results)
+    assert len(rows) == 8
+    teams = {r['equipo']: r for r in rows}
+    assert teams['La Última y Nos Vamos']['pts'] == 3
+    assert teams['La Última y Nos Vamos']['pj'] == 1
+    assert teams['Los Primates']['pp'] == 1
+    assert teams['Súper Campeones']['pts'] == teams['Titans F.C.']['pts'] == 1
+    assert rows[0]['equipo'] == 'La Última y Nos Vamos'
+
+
+def test_corregir_resultado_recalcula_sin_contar_dos_veces():
+    fixtures = navidad.partidos_navidad()
+    key = next(iter(fixtures))
+    before = navidad.clasificacion(fixtures, {key: {'estado':'FINALIZADO','goles_local':4,'goles_visitante':1}})
+    after = navidad.clasificacion(fixtures, {key: {'estado':'FINALIZADO','goles_local':0,'goles_visitante':2}})
+    assert next(x for x in before if x['equipo'] == 'Los Primates')['pts'] == 0
+    changed = next(x for x in after if x['equipo'] == 'Los Primates')
+    assert (changed['pts'], changed['pj'], changed['gf']) == (3, 1, 2)
+
+
+def test_rechaza_partidos_y_estados_invalidos(monkeypatch):
+    monkeypatch.setattr(navidad, 'exigir_administrador', lambda *_: None)
+    with pytest.raises(ErrorValidacion):
+        navidad.guardar(None, 1, {'fixture_id':'otro-torneo'})
+    fixture = next(iter(navidad.partidos_navidad()))
+    with pytest.raises(ErrorValidacion):
+        navidad.guardar(None, 1, {'fixture_id':fixture, 'homeGoals':0,'awayGoals':0,'revision':0,'estado':'CANCELADO'})
+
+
+class MockRow:
+    def __init__(self, value): self.value = value
+    def fetchone(self): return self.value
+
+
+class MockConnection:
+    def __init__(self, revision, status): self.revision, self.status = revision, status
+    def execute(self, query, params=None):
+        if 'SELECT revision,estado' in query:
+            return MockRow({'revision': self.revision, 'estado': self.status})
+        if 'UPDATE copa_resultados' in query:
+            return MockRow({'revision': self.revision + 1})
+        return MockRow(None)
+
+
+def test_publicar_corregir_y_evitar_sobrescrituras(monkeypatch):
+    monkeypatch.setattr(navidad, 'exigir_administrador', lambda *_: None)
+    fixture = next(iter(navidad.partidos_navidad()))
+    data = {'fixture_id':fixture, 'homeGoals':2,'awayGoals':1,'revision':1,'estado':'FINALIZADO'}
+    assert navidad.guardar(MockConnection(1, 'EN_JUEGO'), 1, data)['revision'] == 2
+    assert navidad.guardar(MockConnection(1, 'FINALIZADO'), 1, data)['revision'] == 2
+    with pytest.raises(HTTPError) as err:
+        navidad.guardar(MockConnection(2, 'FINALIZADO'), 1, data)
+    assert err.value.status == 409
+    with pytest.raises(ErrorValidacion):
+        navidad.guardar(MockConnection(1, 'FINALIZADO'), 1, {**data, 'estado':'EN_JUEGO'})

@@ -1146,6 +1146,47 @@ function initExpenses() {
   });
 }
 
+async function initNavidadResults() {
+  const form = $("#navidad-result-form");
+  if (!form) return;
+  let data = await api("/cuadrangular-navideno");
+  const select = $("#navidad-fixture");
+  const current = () => data.matches.find((match) => match.id === select.value);
+  function render() {
+    const match = current();
+    if (!match) return;
+    $("#navidad-home-label").textContent = `Goles · ${match.home}`;
+    $("#navidad-away-label").textContent = `Goles · ${match.away}`;
+    $("#navidad-home").value = match.result?.homeGoals ?? 0;
+    $("#navidad-away").value = match.result?.awayGoals ?? 0;
+    $("#navidad-revision").value = match.result?.revision ?? 0;
+    const finished = match.result?.status === "FINALIZADO";
+    $("#navidad-live").hidden = finished;
+    $("#navidad-result-status").textContent = finished ? "Finalizado. Puedes corregir este resultado." : match.result ? "En juego. La tabla se actualizará al finalizar." : "Programado. El partido aún no suma puntos.";
+  }
+  function fill(selected) {
+    select.innerHTML = data.matches.map((m) => `<option value="${esc(m.id)}">${m.result?.status === "FINALIZADO" ? "FINALIZADO" : m.result ? "EN JUEGO" : "PROGRAMADO"} · ${esc(m.date)} ${esc(m.time)} · ${esc(m.home)} vs. ${esc(m.away)}</option>`).join("");
+    if (selected && data.matches.some((m) => m.id === selected)) select.value = selected;
+    render();
+  }
+  fill();
+  select.addEventListener("change", render);
+  $("#navidad-refresh").addEventListener("click", async () => {
+    try { const id = select.value; data = await api("/cuadrangular-navideno"); fill(id); showMessage("Partidos actualizados.", "success"); }
+    catch (error) { showMessage(error.message); }
+  });
+  bindForm("#navidad-result-form", async (values, _form, submitter) => {
+    const match = current();
+    if (!match) throw new Error("Selecciona un partido.");
+    const estado = submitter?.value === "FINALIZADO" ? "FINALIZADO" : "EN_JUEGO";
+    if (!confirm(`¿Publicar ${match.home} ${values.homeGoals}–${values.awayGoals} ${match.away} como ${estado === "FINALIZADO" ? "finalizado" : "en juego"}?`)) return;
+    const result = await api("/admin/navidad-results", {...values, estado});
+    data = await api("/cuadrangular-navideno");
+    fill(match.id);
+    showMessage(result.message, "success");
+  });
+}
+
 // Publica marcadores de Copa Castell sin editar el archivo de estadísticas.
 async function initCopaResults() {
   const form = $("#copa-result-form");
@@ -2214,6 +2255,8 @@ async function initialize() {
       await initSchoolAdmin();
       initManualReservation();
       initExpenses();
+      try { await initNavidadResults(); }
+      catch (_) { $("#navidad-result-status").textContent = "No se pudieron cargar los partidos. Recarga la página para intentarlo de nuevo."; }
       await initCopaResults();
       await initCopaMvp();
       await initCopaCaja();

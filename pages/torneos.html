@@ -19,13 +19,14 @@
     <!-- Estilos principales del sitio -->
     <link rel="stylesheet" href="../assets/styles.css?v=20261011-programacion" />
     <link rel="stylesheet" href="../assets/site-refined.css?v=20261112-equipos" />
-    <link rel="stylesheet" href="../assets/torneos-redesign.css?v=20261211-navidad" />
+    <link rel="stylesheet" href="../assets/torneos-redesign.css?v=20261211-tabla" />
     <link rel="stylesheet" href="../assets/finales-promo.css?v=20261201" />
     <script src="../assets/copa-castell-datos.js?v=20261201-finales" defer></script>
     <script src="../assets/copa-castell.js?v=20261201-finales" defer></script>
     <!-- Funciones principales del sitio -->
     <script src="../assets/app.js?v=20261112-equipos" defer></script>
     <script src="../assets/torneos-ui.js?v=20261007-1" defer></script>
+    <script src="../assets/navidad-publico.js?v=20261211-1" defer></script>
   </head>
 
   <body data-page="torneos">
@@ -105,6 +106,7 @@
       <section class="container content-section" aria-label="Torneos y premiaciones">
         <nav class="tournament-index" aria-label="Torneos de esta página">
           <a href="#cuadrangular-navideno"><span>★</span> Cuadrangular Navideño <small>En juego</small></a>
+          <a href="#navidad-posiciones"><span>01</span> Posiciones <small>Tabla única</small></a>
           <a href="#mundial-campeones"><span>01</span> Mundial de Clubes <small>Finalizado</small></a>
           <a href="#pasochoa-sexta"><span>02</span> Pasochoa Cup <small>Próxima edición</small></a>
           <a href="#pasochoa-cup"><span>03</span> Edición anterior <small>Fotos y recuerdos</small></a>
@@ -120,7 +122,7 @@
               <div><small>Inscripción</small><strong>Gratuita</strong><span>Por equipo</span></div>
               <div><small>Valores</small><strong>Arbitraje $10</strong><span>Entrada $1 · Parqueadero $1</span></div>
             </div>
-            <div class="tournament-live-actions"><a class="btn" href="#navidad-partidos">Ver partidos</a><a class="btn secondary" href="https://wa.me/593999901241" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a></div>
+            <div class="tournament-live-actions"><a class="btn" href="#navidad-partidos">Ver partidos</a><a class="btn secondary" href="#navidad-posiciones">Tabla de posiciones</a></div>
           </div>
           <figure class="navidad-poster">
             <a href="../assets/horario-cuadrangular-navideno-2026.png" target="_blank" rel="noopener noreferrer" aria-label="Ampliar el afiche del Cuadrangular Navideño">
@@ -146,6 +148,15 @@
               <li><time>8:30 p. m.</time><span>Garra Charrúa <b>vs.</b> Los Mejores Hombres del Mundo</span></li>
             </ol></section>
           </div>
+        </section>
+        <section class="navidad-standings" id="navidad-posiciones" aria-labelledby="navidad-standings-title">
+          <div class="navidad-standings-header"><div><p class="eyebrow">CUADRANGULAR NAVIDEÑO · 2026</p><h2 id="navidad-standings-title">Tabla de posiciones</h2></div><p>Una sola tabla para los equipos. Los partidos finalizados suman puntos automáticamente.</p></div>
+          <p class="navidad-standings-rule">Victoria: 3 puntos · Empate: 1 punto · Desempate: diferencia de goles y goles a favor.</p>
+          <p id="navidad-table-message" role="status">Cargando la tabla de posiciones…</p>
+          <div class="table-wrap navidad-table-wrap" tabindex="0" role="region" aria-label="Tabla de posiciones; desplázate para ver las columnas">
+            <table><caption>Tabla única del Cuadrangular Navideño</caption><thead><tr><th scope="col">Pos.</th><th scope="col">Equipo</th><th scope="col">PJ</th><th scope="col">PG</th><th scope="col">PE</th><th scope="col">PP</th><th scope="col">GF</th><th scope="col">GC</th><th scope="col">DG</th><th scope="col">PTS</th></tr></thead><tbody id="navidad-standings-body"></tbody></table>
+          </div>
+          <p class="small-text muted">PJ: jugados · PG: ganados · PE: empatados · PP: perdidos · GF: goles a favor · GC: goles en contra · DG: diferencia de goles.</p>
         </section>
         <section class="campeones-2026" aria-labelledby="campeones-title">
           <p class="eyebrow">COPA CASTELL · MUNDIAL DE CLUBES 2026 · FINALIZADO</p>
