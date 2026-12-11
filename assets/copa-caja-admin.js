@@ -70,7 +70,7 @@ window.CopaCajaAdmin = async function ({$, $$, api, bindForm, esc, money, dates,
       const old = select.value;
       const items = select.required ? thisWeek.filter((item) => pendingIds.has(item.id)) : thisWeek;
       select.innerHTML = `<option value="">${select.required ? "Selecciona un partido" : "Sin partido específico"}</option>` +
-        items.map((item) => `<option value="${esc(item.id)}">${esc(dates(item.date))} · Fecha ${esc(item.round)} · ${esc(item.home)} vs. ${esc(item.away)}</option>`).join("");
+        items.map((item) => `<option value="${esc(item.id)}">${esc(dates(item.date))} · ${esc(item.tournament || "Copa Castell")} · ${esc(item.home)} vs. ${esc(item.away)}</option>`).join("");
       if (items.some((item) => item.id === old)) select.value = old;
     });
     fillTeams();

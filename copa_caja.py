@@ -6,6 +6,11 @@ import re
 from models import ErrorValidacion, Usuario, texto
 from services import HTTPError, TZ, es_propietario_administracion, exigir_administrador, fecha, limitar_acceso, numero
 from copa import partidos
+from navidad_partidos import partidos_navidad
+
+
+def _partidos_caja(conn):
+    return {**partidos(conn), **partidos_navidad()}
 
 CUENTAS = ("DISPONIBLE", "BAR", "ENTRADAS", "VOCALIAS")
 CERO = Decimal("0.00")
@@ -191,7 +196,7 @@ def resumen(conn, admin_uid, semana=None):
         elif row["tipo"] == "TRASPASO":
             transfers[row["destino"]] += row["monto"]
             day[row["destino"]]["caja"] += row["monto"]
-    fixtures = partidos(conn)
+    fixtures = _partidos_caja(conn)
     payments = {}
     for row in rows:
         if not row["anulado_en"] and row["tipo"] == "INGRESO" and row["cuenta"] == "VOCALIAS":
@@ -229,7 +234,8 @@ def resumen(conn, admin_uid, semana=None):
             "vocalias_esperadas": sum((r["esperado"] for r in due), CERO),
             "vocalias_pendientes": sum((r["pendiente"] for r in due), CERO),
             "partidos": [{"id": f["id"], "date": f["date"], "home": f["home"],
-                          "away": f["away"], "round": f["round"]} for f in fixtures.values()]}
+                          "away": f["away"], "round": f["round"],
+                          "tournament": f.get("tournament", "Copa Castell · Mundial de Clubes")} for f in fixtures.values()]}
 
 
 def registrar(conn, admin_uid, data):
@@ -265,7 +271,7 @@ def registrar(conn, admin_uid, data):
                 transfer = _monto_opcional(data.get("monto_transferencia"))
                 if cash + transfer != amount:
                     raise ErrorValidacion("Efectivo y transferencia deben sumar el monto recibido.")
-            fixture = partidos(conn).get(fixture_id)
+            fixture = _partidos_caja(conn).get(fixture_id)
             if not fixture or team not in (fixture["home"], fixture["away"]):
                 raise ErrorValidacion("Selecciona un equipo de un partido programado.")
             paid = conn.execute("""SELECT COALESCE(sum(monto),0) AS total FROM copa_movimientos
@@ -282,7 +288,7 @@ def registrar(conn, admin_uid, data):
             raise ErrorValidacion("Disponible no financia vocalías directamente.")
         if account != "DISPONIBLE" and area != account:
             raise ErrorValidacion("Selecciona la misma actividad que paga el gasto.")
-        if fixture_id and (account != "VOCALIAS" or fixture_id not in partidos(conn)):
+        if fixture_id and (account != "VOCALIAS" or fixture_id not in _partidos_caja(conn)):
             raise ErrorValidacion("Ese partido no corresponde al gasto de vocalías.")
         if account == "VOCALIAS":
             if "monto_efectivo" not in data or "monto_transferencia" not in data:
