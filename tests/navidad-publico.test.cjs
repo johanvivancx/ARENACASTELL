@@ -23,7 +23,9 @@ const context={document, fetch:async () => ({ok:true,json:async()=>data}), setIn
 vm.runInNewContext(fs.readFileSync('assets/navidad-publico.js','utf8'),context);
 setImmediate(async () => {
   assert.equal(body.children.length,1);
-  assert.equal(body.children[0].children[1].textContent,'Los Gatitos');
+  const team = body.children[0].children[1].children[0];
+  assert.equal(team.children[0].src,'../assets/equipos-navidad/gatitos.webp');
+  assert.equal(team.children[1].textContent,'Los Gatitos');
   assert.equal(body.children[0].children[2].textContent,'3');
   const pair=row.children[1];
   assert.equal(pair.children[0].children[0].src,'../assets/equipos-navidad/gatitos.webp');

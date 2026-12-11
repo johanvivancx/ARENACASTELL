@@ -19,7 +19,16 @@
       const data = await response.json();
       const rows = data.standings.map((team, index) => {
         const tr = el('tr');
-        [index + 1, team.equipo, team.pts, team.pj, team.pg, team.pe, team.pp, team.gf, team.gc, team.dg > 0 ? `+${team.dg}` : team.dg].forEach((value) => tr.append(el('td', String(value))));
+        tr.append(el('td', String(index + 1)));
+        const nameCell = el('td');
+        const nameWrap = el('span', undefined, 'navidad-table-team');
+        if (logos[team.equipo]) {
+          const img = el('img'); img.src = `../assets/equipos-navidad/${logos[team.equipo]}.webp`;
+          img.alt = ''; img.width = 36; img.height = 36; img.loading = 'lazy';
+          nameWrap.append(img);
+        }
+        nameWrap.append(el('span', team.equipo)); nameCell.append(nameWrap); tr.append(nameCell);
+        [team.pts, team.pj, team.pg, team.pe, team.pp, team.gf, team.gc, team.dg > 0 ? `+${team.dg}` : team.dg].forEach((value) => tr.append(el('td', String(value))));
         return tr;
       });
       body.replaceChildren(...rows);
