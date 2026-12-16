@@ -11,13 +11,13 @@ class Element {
   setAttribute(name, value) { this.attributes[name] = value; }
   remove() { this.parent.children = this.parent.children.filter((x) => x !== this); }
 }
-const body = new Element('tbody'), message = new Element('p');
+const body = new Element('tbody'), bodyB = new Element('tbody'), message = new Element('p');
 const row = new Element('li'); row.dataset.fixtureId = 'partido-1'; row.append(new Element('time'), new Element('span'));
 const fixtures = [row];
-const document = {hidden:false, getElementById(id) { return id === 'navidad-standings-body' ? body : message; },
+const document = {hidden:false, getElementById(id) { return id === 'navidad-standings-A' ? body : id === 'navidad-standings-B' ? bodyB : message; },
   querySelectorAll() { return fixtures; }, createElement(tag) { return new Element(tag); }};
 const data = {matches:[{id:'partido-1',home:'Los Gatitos',away:'Titans F.C.',result:{homeGoals:2,awayGoals:1,status:'FINALIZADO'}}],
- standings:[{equipo:'Los Gatitos',pts:3,pj:1,pg:1,pe:0,pp:0,gf:2,gc:1,dg:1}]};
+ groups:[{id:'A',standings:[{equipo:'Los Gatitos',pts:3,pj:1,pg:1,pe:0,pp:0,gf:2,gc:1,dg:1}]},{id:'B',standings:[]}]};
 let callback;
 const context={document, fetch:async () => ({ok:true,json:async()=>data}), setInterval:(fn)=>{callback=fn}};
 vm.runInNewContext(fs.readFileSync('assets/navidad-publico.js','utf8'),context);
@@ -33,6 +33,6 @@ setImmediate(async () => {
   assert.equal(row.querySelector('.navidad-score').textContent,'2 – 1');
   callback(); await new Promise(setImmediate);
   assert.equal(row.children.filter((x)=>x.className==='navidad-score').length,1);
-  assert.equal(message.textContent,'1 partido finalizado · Tabla actualizada');
+  assert.equal(message.textContent,'1 partido finalizado · Tablas actualizadas');
   console.log('Tabla, escudos y marcador actualizados sin duplicación.');
 });

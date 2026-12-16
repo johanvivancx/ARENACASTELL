@@ -1,11 +1,11 @@
 (() => {
-  const body = document.getElementById('navidad-standings-body');
+  const bodies = new Map(['A', 'B'].map((id) => [id, document.getElementById(`navidad-standings-${id}`)]));
   const message = document.getElementById('navidad-table-message');
   const fixtures = new Map([...document.querySelectorAll('.navidad-days [data-fixture-id]')].map((row) => [row.dataset.fixtureId, row]));
   const logos = {'La Última y Nos Vamos':'la-ultima', 'Los Primates':'primates',
     'Súper Campeones':'campeones', 'Titans F.C.':'titans', 'Los Ñaños':'nanos',
     'Garra Charrúa':'charrua', 'Los Gatitos':'gatitos', 'Los Mejores Hombres del Mundo':'mejores'};
-  if (!body || !message) return;
+  if ([...bodies.values()].some((body) => !body) || !message) return;
   const el = (tag, value, name) => {
     const node = document.createElement(tag);
     if (value !== undefined) node.textContent = value;
@@ -17,7 +17,10 @@
       const response = await fetch('/api/cuadrangular-navideno', {headers: {Accept: 'application/json'}, cache: 'no-store'});
       if (!response.ok) throw new Error('unavailable');
       const data = await response.json();
-      const rows = data.standings.map((team, index) => {
+      data.groups.forEach((group) => {
+      const body = bodies.get(group.id);
+      if (!body) return;
+      const rows = group.standings.map((team, index) => {
         const tr = el('tr');
         tr.append(el('td', String(index + 1)));
         const nameCell = el('td');
@@ -32,8 +35,9 @@
         return tr;
       });
       body.replaceChildren(...rows);
+      });
       const completed = data.matches.filter((match) => match.result?.status === 'FINALIZADO').length;
-      message.textContent = completed ? `${completed} ${completed === 1 ? 'partido finalizado' : 'partidos finalizados'} · Tabla actualizada` : 'Aún no hay resultados finalizados. La tabla se actualizará al publicar los marcadores.';
+      message.textContent = completed ? `${completed} ${completed === 1 ? 'partido finalizado' : 'partidos finalizados'} · Tablas actualizadas` : 'Aún no hay resultados finalizados. Las tablas se actualizarán al publicar los marcadores.';
       data.matches.forEach((match) => {
         const row = fixtures.get(match.id);
         if (!row) return;

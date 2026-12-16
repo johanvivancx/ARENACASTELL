@@ -30,7 +30,7 @@ def test_programacion_navidad_y_vocalias_independientes(monkeypatch):
     monkeypatch.setattr(caja, 'partidos', lambda *_: {})
     monkeypatch.setattr(caja, '_fecha', lambda _: date(2026, 12, 11))
     fixtures = partidos_navidad()
-    assert len(fixtures) == 8
+    assert len(fixtures) == 12
     fixture = next(iter(fixtures.values()))
     assert fixture['home'] == 'La Última y Nos Vamos'
     data = {'tipo':'INGRESO', 'cuenta':'VOCALIAS', 'monto':'10',

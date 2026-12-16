@@ -1,5 +1,5 @@
 """Resultados del Cuadrangular Navideño, aislados del Mundial de Clubes."""
-from navidad_partidos import partidos_navidad
+from navidad_partidos import GRUPOS, partidos_navidad
 from models import ErrorValidacion
 from services import HTTPError, exigir_administrador, numero
 
@@ -33,7 +33,10 @@ def estado(conn):
         matches.append({**match, 'result': None if not result else {
             'homeGoals': result['goles_local'], 'awayGoals': result['goles_visitante'],
             'status': result['estado'], 'revision': result['revision']}})
-    return {'matches': matches, 'standings': clasificacion(fixtures, results)}
+    groups = [{'id': group, 'standings': clasificacion(
+        {key: match for key, match in fixtures.items() if match['group'] == group}, results)}
+        for group in GRUPOS]
+    return {'matches': matches, 'groups': groups, 'standings': clasificacion(fixtures, results)}
 
 
 def guardar(conn, admin_uid, data):

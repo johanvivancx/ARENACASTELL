@@ -9,7 +9,7 @@ from services import HTTPError
 def test_programacion_html_coincide_con_ids_del_servidor():
     html = (Path(__file__).resolve().parents[1] / 'pages' / 'torneos.html').read_text(encoding='utf8')
     ids = re.findall(r'data-fixture-id="([^"]+)"', html)
-    assert len(ids) == len(set(ids)) == 8
+    assert len(ids) == len(set(ids)) == 12
     assert set(ids) == set(navidad.partidos_navidad())
 
 
@@ -40,6 +40,19 @@ def test_corregir_resultado_recalcula_sin_contar_dos_veces():
     assert next(x for x in before if x['equipo'] == 'Los Primates')['pts'] == 0
     changed = next(x for x in after if x['equipo'] == 'Los Primates')
     assert (changed['pts'], changed['pj'], changed['gf']) == (3, 1, 2)
+
+
+def test_dos_grupos_y_proxima_fecha_preservan_partidos_anteriores():
+    fixtures = navidad.partidos_navidad()
+    assert len(fixtures) == 12
+    assert sum(m['date'] == '2026-12-18' for m in fixtures.values()) == 2
+    assert sum(m['date'] == '2026-12-19' for m in fixtures.values()) == 2
+    assert 'navidad-2026:11:19:00' in fixtures
+    for group in ('A', 'B'):
+        group_matches = {key: m for key, m in fixtures.items() if m['group'] == group}
+        rows = navidad.clasificacion(group_matches, {})
+        assert len(rows) == 4
+        assert {r['equipo'] for r in rows} == set(navidad.GRUPOS[group])
 
 
 def test_rechaza_partidos_y_estados_invalidos(monkeypatch):
