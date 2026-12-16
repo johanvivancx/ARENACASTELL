@@ -3,6 +3,19 @@ from navidad_partidos import GRUPOS, partidos_navidad
 from models import ErrorValidacion
 from services import HTTPError, exigir_administrador, numero
 
+# Marcadores confirmados de la primera jornada. Los cambios posteriores del
+# administrador tienen prioridad y conservan su versión en la base de datos.
+RESULTADOS_INICIALES = {
+    'navidad-2026:11:19:00': (8, 4),
+    'navidad-2026:11:20:00': (5, 3),
+    'navidad-2026:11:21:00': (6, 1),
+    'navidad-2026:11:22:00': (4, 7),
+    'navidad-2026:12:17:30': (6, 2),
+    'navidad-2026:12:18:30': (5, 6),
+    'navidad-2026:12:19:30': (5, 4),
+    'navidad-2026:12:20:30': (8, 5),
+}
+
 
 def clasificacion(fixtures, results):
     equipos = sorted({team for match in fixtures.values() for team in (match['home'], match['away'])}, key=str.casefold)
@@ -26,7 +39,19 @@ def estado(conn):
     fixtures = partidos_navidad()
     rows = conn.execute("""SELECT fixture_id,goles_local,goles_visitante,estado,revision
                            FROM copa_resultados WHERE fixture_id LIKE 'navidad-2026:%'""").fetchall()
-    results = {row['fixture_id']: row for row in rows}
+    results = {key: {'fixture_id': key, 'goles_local': home, 'goles_visitante': away,
+                     'estado': 'FINALIZADO', 'revision': 0}
+               for key, (home, away) in RESULTADOS_INICIALES.items()}
+    for row in rows:
+        key = row['fixture_id']
+        # Este registro concreto quedó en 0-0 en juego; el resultado confirmado
+        # lo finaliza sin impedir que se edite luego desde administración.
+        if (key == 'navidad-2026:11:22:00' and row['revision'] == 1
+                and row['estado'] == 'EN_JUEGO'
+                and row['goles_local'] == row['goles_visitante'] == 0):
+            results[key] = {**results[key], 'revision': row['revision']}
+        else:
+            results[key] = row
     matches = []
     for match in fixtures.values():
         result = results.get(match['id'])

@@ -55,6 +55,35 @@ def test_dos_grupos_y_proxima_fecha_preservan_partidos_anteriores():
         assert {r['equipo'] for r in rows} == set(navidad.GRUPOS[group])
 
 
+class LecturaResultados:
+    def __init__(self, rows): self.rows = rows
+    def execute(self, *_): return self
+    def fetchall(self): return self.rows
+
+
+def test_resultados_confirmados_y_tablas_por_grupo():
+    stale = {'fixture_id': 'navidad-2026:11:22:00', 'goles_local': 0,
+             'goles_visitante': 0, 'estado': 'EN_JUEGO', 'revision': 1}
+    state = navidad.estado(LecturaResultados([stale]))
+    matches = {m['id']: m['result'] for m in state['matches']}
+    assert sum(result is not None for result in matches.values()) == 8
+    assert matches[stale['fixture_id']] == {'homeGoals': 4, 'awayGoals': 7, 'status': 'FINALIZADO', 'revision': 1}
+    assert matches['navidad-2026:12:20:30']['homeGoals'] == 8
+    assert [(r['equipo'], r['pts']) for r in state['groups'][0]['standings']] == [
+        ('La Última y Nos Vamos', 6), ('Los Primates', 3), ('Súper Campeones', 3), ('Titans F.C.', 0)]
+    assert [(r['equipo'], r['pts']) for r in state['groups'][1]['standings']] == [
+        ('Los Gatitos', 6), ('Los Ñaños', 3), ('Garra Charrúa', 3), ('Los Mejores Hombres del Mundo', 0)]
+
+
+def test_correccion_de_administracion_tiene_prioridad():
+    row = {'fixture_id': 'navidad-2026:11:22:00', 'goles_local': 5,
+           'goles_visitante': 7, 'estado': 'FINALIZADO', 'revision': 2}
+    state = navidad.estado(LecturaResultados([row]))
+    match = next(m for m in state['matches'] if m['id'] == row['fixture_id'])
+    assert match['result']['homeGoals'] == 5
+    assert match['result']['revision'] == 2
+
+
 def test_rechaza_partidos_y_estados_invalidos(monkeypatch):
     monkeypatch.setattr(navidad, 'exigir_administrador', lambda *_: None)
     with pytest.raises(ErrorValidacion):
