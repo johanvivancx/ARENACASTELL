@@ -24,6 +24,7 @@
   font-size: clamp(2rem, 4vw, 3.5rem);
   line-height: 1.08;
 }
+.home-navidad-compact { grid-template-columns: 1fr; }
 
 .finales-promo-copy p { line-height: 1.6; }
 .finales-promo-lead { color: #ead09a; font-size: 1.15rem; }

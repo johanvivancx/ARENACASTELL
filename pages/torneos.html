@@ -21,13 +21,14 @@
     <link rel="stylesheet" href="../assets/site-refined.css?v=20261112-equipos" />
     <link rel="stylesheet" href="../assets/torneos-redesign.css?v=20261211-tabla" />
     <link rel="stylesheet" href="../assets/finales-promo.css?v=20261201" />
-    <link rel="stylesheet" href="../assets/torneos-profesional.css?v=20261215-grupos" />
+    <link rel="stylesheet" href="../assets/torneos-profesional.css?v=20261217-orden" />
     <script src="../assets/copa-castell-datos.js?v=20261201-finales" defer></script>
     <script src="../assets/copa-castell.js?v=20261201-finales" defer></script>
     <!-- Funciones principales del sitio -->
     <script src="../assets/app.js?v=20261112-equipos" defer></script>
     <script src="../assets/torneos-ui.js?v=20261007-1" defer></script>
     <script src="../assets/navidad-publico.js?v=20261215-grupos" defer></script>
+    <script src="../assets/torneos-paneles.js?v=20261217" defer></script>
   </head>
 
   <body data-page="torneos">
@@ -106,13 +107,24 @@
       <!-- Información de torneos -->
       <section class="container content-section" aria-label="Torneos y premiaciones">
         <nav class="tournament-index" aria-label="Torneos de esta página">
+          <a href="#league-castell">Próximo torneo</a>
           <a href="#cuadrangular-navideno">Torneo actual</a>
           <a href="#navidad-partidos">Partidos</a>
           <a href="#navidad-posiciones">Posiciones</a>
-          <a href="#league-castell">League Castell 2027</a>
           <a href="#mundial-campeones">Mundial de Clubes</a>
           <a href="#pasochoa-sexta">Pasochoa Cup</a>
         </nav>
+        <section class="finales-promo-section" id="league-castell" aria-labelledby="league-title">
+          <div class="finales-promo"><div class="finales-promo-copy">
+            <p class="eyebrow">PRÓXIMAMENTE · ARENA CASTELL</p>
+            <h2 id="league-title">League Castell</h2>
+            <p class="finales-promo-lead">Torneo de fútbol 7 · Inicio: 22 de enero de 2027</p>
+            <p><strong>$500 para el campeón</strong><br />$100 para el vicecampeón</p>
+            <p><strong>Inscripciones abiertas.</strong> Disfruta de un ambiente familiar, servicio de bar y parqueadero privado en Arena Castell, Amaguaña.</p>
+            <a class="btn" href="https://wa.me/593999901241?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20las%20inscripciones%20de%20League%20Castell" target="_blank" rel="noopener noreferrer">Consultar inscripción por WhatsApp ↗</a>
+          </div><a class="finales-promo-poster" href="../assets/league-castell-2027.png" target="_blank" rel="noopener noreferrer"><img src="../assets/league-castell-2027.png" alt="League Castell: próximamente en enero de 2027, 500 dólares al campeón" width="1086" height="1448" loading="lazy" decoding="async" /></a></div>
+        </section>
+        <div class="navidad-compact">
         <section class="navidad-tournament" id="cuadrangular-navideno" aria-labelledby="navidad-title">
           <div class="navidad-tournament-copy">
             <p class="eyebrow">TORNEO ACTUAL · ARENA CASTELL</p>
@@ -124,16 +136,12 @@
               <div><small>Inscripción</small><strong>Gratuita</strong><span>Por equipo</span></div>
               <div><small>Valores</small><strong>Arbitraje $10</strong><span>Entrada $1 · Parqueadero $1</span></div>
             </div>
-            <div class="tournament-live-actions"><a class="btn" href="#navidad-partidos">Ver partidos</a><a class="btn secondary" href="#navidad-posiciones">Tabla de posiciones</a></div>
+            <p class="navidad-poster-link"><a href="../assets/horario-navidad-18-19-diciembre.png" target="_blank" rel="noopener noreferrer">Ver afiche del horario ↗</a></p>
           </div>
-          <figure class="navidad-poster">
-            <a href="../assets/horario-navidad-18-19-diciembre.png" target="_blank" rel="noopener noreferrer" aria-label="Ampliar el afiche del Cuadrangular Navideño">
-              <img src="../assets/horario-navidad-18-19-diciembre.png" alt="Horario del Cuadrangular Navideño: partidos del 18 y 19 de diciembre" width="1122" height="1402" decoding="async" />
-            </a>
-            <figcaption>Toca el afiche para verlo completo.</figcaption>
-          </figure>
         </section>
-        <section class="navidad-schedule" id="navidad-partidos" aria-labelledby="navidad-partidos-title">
+        <details class="navidad-panel" id="navidad-partidos">
+          <summary>Calendario y resultados <span>Ver partidos</span></summary>
+        <section class="navidad-schedule" aria-labelledby="navidad-partidos-title">
           <div class="navidad-section-head"><div><p class="eyebrow">CUADRANGULAR NAVIDEÑO · HORA DE ECUADOR</p><h2 id="navidad-partidos-title">Partidos y resultados</h2></div><p>Consulta la programación y sigue los marcadores de cada jornada.</p></div>
           <div class="navidad-days">
             <section><h3>Viernes 18 de diciembre · Grupo A</h3><ol>
@@ -166,7 +174,10 @@
           </div>
           </details>
         </section>
-        <section class="navidad-standings" id="navidad-posiciones" aria-labelledby="navidad-standings-title">
+        </details>
+        <details class="navidad-panel" id="navidad-posiciones">
+          <summary>Tablas de posiciones <span>Ver grupos A y B</span></summary>
+        <section class="navidad-standings" aria-labelledby="navidad-standings-title">
           <div class="navidad-standings-header"><div><p class="eyebrow">CUADRANGULAR NAVIDEÑO · 2026</p><h2 id="navidad-standings-title">Tablas de posiciones</h2></div><p>Dos grupos de cuatro equipos. Los partidos finalizados suman puntos en su grupo.</p></div>
           <p class="navidad-standings-rule">Victoria: 3 puntos · Empate: 1 punto · Desempate: diferencia de goles y goles a favor.</p>
           <p id="navidad-table-message" role="status">Cargando las tablas de posiciones…</p>
@@ -180,16 +191,8 @@
           </div></div>
           <p class="small-text muted">PJ: jugados · PG: ganados · PE: empatados · PP: perdidos · GF: goles a favor · GC: goles en contra · DG: diferencia de goles.</p>
         </section>
-        <section class="finales-promo-section" id="league-castell" aria-labelledby="league-title">
-          <div class="finales-promo"><div class="finales-promo-copy">
-            <p class="eyebrow">PRÓXIMAMENTE · ARENA CASTELL</p>
-            <h2 id="league-title">League Castell</h2>
-            <p class="finales-promo-lead">Torneo de fútbol 7 · Inicio: 22 de enero de 2027</p>
-            <p><strong>$500 para el campeón</strong><br />$100 para el vicecampeón</p>
-            <p><strong>Inscripciones abiertas.</strong> Disfruta de un ambiente familiar, servicio de bar y parqueadero privado en Arena Castell, Amaguaña.</p>
-            <a class="btn" href="https://wa.me/593999901241?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20las%20inscripciones%20de%20League%20Castell" target="_blank" rel="noopener noreferrer">Consultar inscripción por WhatsApp ↗</a>
-          </div><a class="finales-promo-poster" href="../assets/league-castell-2027.png" target="_blank" rel="noopener noreferrer"><img src="../assets/league-castell-2027.png" alt="League Castell: próximamente en enero de 2027, 500 dólares al campeón" width="1086" height="1448" loading="lazy" decoding="async" /></a></div>
-        </section>
+        </details>
+        </div>
         <section class="campeones-2026" aria-labelledby="campeones-title">
           <p class="eyebrow">COPA CASTELL · MUNDIAL DE CLUBES 2026 · FINALIZADO</p>
           <h2 id="campeones-title">Nuestros campeones</h2>

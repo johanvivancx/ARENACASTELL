@@ -53,6 +53,21 @@ body[data-page="torneos"] .content-section { gap: clamp(32px, 5vw, 58px); }
 .campeones-grid span { display: flex; align-items: center; gap: 8px; color: #c4d0d1; }
 .campeones-grid span img { object-fit: cover; border-radius: 2px; }
 .mundial-historico > summary:focus-visible { outline: 3px solid #f0c878; outline-offset: 2px; }
+.navidad-compact { border: 1px solid #495b56; border-radius: 16px; overflow: hidden; background: #111819; }
+.navidad-compact .navidad-tournament { display: block; border: 0; border-radius: 0; box-shadow: none; }
+.navidad-compact .navidad-tournament-copy { padding: clamp(24px, 3vw, 38px); }
+.navidad-compact .navidad-tournament h2 { font-size: clamp(30px, 3.5vw, 44px); }
+.navidad-compact .navidad-lead { margin-bottom: 16px; }
+.navidad-compact .navidad-details { max-width: 720px; }
+.navidad-poster-link { margin-bottom: 0; }
+.navidad-panel { border-top: 1px solid #435157; scroll-margin-top: 110px; }
+.navidad-panel > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px clamp(24px, 3vw, 38px); color: #fff; font-weight: 750; font-size: 1.1rem; }
+.navidad-panel > summary::-webkit-details-marker { display: none; }
+.navidad-panel > summary span { color: #f0d08b; font-size: .85rem; font-weight: 600; }
+.navidad-panel > summary span::after { content: ' +'; }
+.navidad-panel[open] > summary span::after { content: ' −'; }
+.navidad-panel > summary:focus-visible { outline: 3px solid #f0c878; outline-offset: -4px; }
+.navidad-panel .navidad-schedule, .navidad-panel .navidad-standings { border: 0; border-radius: 0; padding-top: 12px; }
 @media (max-width: 900px) {
   .navidad-tournament { grid-template-columns: 1fr; }
   .navidad-poster { order: 0; padding-top: 0; }
