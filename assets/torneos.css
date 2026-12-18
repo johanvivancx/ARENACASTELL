@@ -120,7 +120,7 @@ body[data-page="torneos"] :is(button, select, input) { font-family: inherit; }
 /* Pasochoa Cup */
 .pasochoa-proxima { padding-block: clamp(48px, 6vw, 84px); }
 .pasochoa-proxima .container { display: grid; grid-template-columns: clamp(200px, 25vw, 310px) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-.pasochoa-proxima .container > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 62%; }
+.pasochoa-proxima .container > img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: contain; }
 .pasochoa-proxima .datos { margin: 26px 0 10px; gap: 0 24px; }
 .pasochoa-estado { color: var(--tinta); font-weight: 560; }
 .pasochoa-proxima .panel-nota { max-width: 64ch; margin-top: 4px; }
@@ -255,7 +255,6 @@ body[data-page="torneos"] .pasochoa-photo, body[data-page="torneos"] .pasochoa-p
   .equipos-grupos li { gap: 12px; min-height: 84px; font-size: 15px; }
   .equipos-grupos li img { flex-basis: 52px; width: 52px; height: 52px; }
   .pasochoa-proxima .container, body[data-page="torneos"] .pasochoa-pasada { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .pasochoa-proxima .container > img { aspect-ratio: 16 / 10; }
   .campeones, .campeones tbody { display: block; }
   .campeones thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .campeones tbody tr { display: grid; grid-template-columns: 68px minmax(0, 1fr); padding: 14px 0; border-top: 1px solid var(--linea); }
