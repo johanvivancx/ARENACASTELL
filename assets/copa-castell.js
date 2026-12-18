@@ -26,136 +26,53 @@
     image.height = 32;
     return image;
   };
-  const semifinalResult = (stage, countries, confirmedFallback = {}) => {
-    const match = (data.matches || []).find(item => item.stage === stage && item.phase === 'SEMIFINAL' &&
-      countries.includes(item.home) && countries.includes(item.away));
-    if (!match || match.status !== 'final') return {winner: confirmedFallback.winner || '', loser: confirmedFallback.loser || '', match};
-    const homeGoals = Number(match.homeGoals);
-    const awayGoals = Number(match.awayGoals);
-    if (!Number.isFinite(homeGoals) || !Number.isFinite(awayGoals) || homeGoals === awayGoals) return {winner: '', loser: '', match};
-    return homeGoals > awayGoals
-      ? {winner: match.home, loser: match.away, match}
-      : {winner: match.away, loser: match.home, match};
-  };
-  const renderCupTeam = (host, country, match, pendingLabel, confirmedLabel) => {
-    if (!host) return;
-    host.replaceChildren();
-    host.classList.toggle('is-confirmed', Boolean(country));
-    host.classList.toggle('is-pending', !country);
-    if (!country) {
-      host.append(element('b', 'Por definir'), element('small', match?.status === 'final'
-        ? 'Marcador empatado · pendiente de decisión'
-        : pendingLabel));
-      return;
+  // Semifinales y definiciones de cada copa, con los marcadores publicados.
+  const cups = [['Copa Oro', 'oro', ['ORO']], ['Copa Plata', 'plata', ['PLATA']],
+    ['Copa Bronce', 'bronce', ['BRONCE_FINAL']], ['Copa Castell Mundial', 'mundial', ['MUNDIAL_CASTELL']]];
+  const phases = [['FINAL', 'Final'], ['DEFINICION', 'Partido único'], ['TERCER_PUESTO', 'Tercer puesto'], ['SEMIFINAL', 'Semifinal']];
+  const isFinal = match => !['live', 'scheduled', 'rescheduled', 'suspended'].includes(match.status);
+  const matchRow = (match, status) => {
+    const item = element('li');
+    item.className = `partido${match.status === 'live' ? ' en-vivo' : ''}`;
+    const when = element('time', match.date ? new Date(`${match.date}T12:00:00`).toLocaleDateString('es-EC', {day: 'numeric', month: 'short'}) : '');
+    if (match.date) when.dateTime = match.date;
+    const sides = element('div');
+    sides.className = 'partido-equipos';
+    const done = isFinal(match);
+    for (const [country, goals, other] of [[match.home, match.homeGoals, match.awayGoals], [match.away, match.awayGoals, match.homeGoals]]) {
+      const side = element('div');
+      side.className = `partido-equipo${done && goals > other ? ' gana' : ''}`;
+      const names = element('span', teams.get(country)?.club || country);
+      names.append(element('small', country));
+      const score = element('b', done || match.status === 'live' ? goals : '');
+      score.className = 'partido-goles';
+      side.append(flag(country), names, score);
+      sides.append(side);
     }
-    const names = element('span');
-    names.append(element('b', country), element('small', `${teams.get(country)?.club || ''} · ${confirmedLabel}`));
-    host.append(flag(country), names);
-  };
-  const standingCountry = (code, position, fallback) => {
-    const group = data.format?.groups?.[code];
-    return (!Array.isArray(group) && group?.standings?.[position - 1]?.[0]) || fallback;
+    const state = element('span', status);
+    state.className = 'partido-estado';
+    item.append(when, sides, state);
+    return item;
   };
   const renderFinals = () => {
-    const oro1 = semifinalResult('ORO', ['Noruega', 'Ecuador']);
-    const oro2 = semifinalResult('ORO', ['Francia', 'Portugal'], {winner: 'Portugal', loser: 'Francia'});
-    const plata1 = semifinalResult('PLATA', ['Marruecos', 'Japón']);
-    const plata2 = semifinalResult('PLATA', ['Cabo Verde', 'Egipto']);
-    renderCupTeam(document.getElementById('copa-oro-final-team-1'), oro1.winner, oro1.match, 'Ganador: Noruega vs Ecuador', 'finalista');
-    renderCupTeam(document.getElementById('copa-oro-final-team-2'), oro2.winner, oro2.match, 'Ganador: Francia vs Portugal', 'finalista');
-    renderCupTeam(document.getElementById('copa-oro-third-team-1'), oro2.loser, oro2.match, 'Perdedor: Francia vs Portugal', 'juega por el tercer puesto');
-    renderCupTeam(document.getElementById('copa-oro-third-team-2'), oro1.loser, oro1.match, 'Perdedor: Noruega vs Ecuador', 'juega por el tercer puesto');
-    renderCupTeam(document.getElementById('copa-plata-final-team-1'), plata1.winner, plata1.match, 'Ganador: Marruecos vs Japón', 'finalista');
-    renderCupTeam(document.getElementById('copa-plata-final-team-2'), plata2.winner, plata2.match, 'Ganador: Cabo Verde vs Egipto', 'finalista');
-    renderCupTeam(document.getElementById('copa-plata-third-team-1'), plata1.loser, plata1.match, 'Perdedor: Marruecos vs Japón', 'juega por el tercer puesto');
-    renderCupTeam(document.getElementById('copa-plata-third-team-2'), plata2.loser, plata2.match, 'Perdedor: Cabo Verde vs Egipto', 'juega por el tercer puesto');
-    const bronze = [
-      ['copa-bronce-final-team-1', standingCountry('BRONCE', 1, 'Uruguay'), '1.º Bronce'],
-      ['copa-bronce-final-team-2', standingCountry('B', 5, 'Colombia'), '5.º Grupo 2'],
-      ['copa-bronce-third-team-1', standingCountry('BRONCE', 2, 'España'), '2.º Bronce'],
-      ['copa-bronce-third-team-2', standingCountry('BRONCE', 3, 'Brasil'), '3.º Bronce'],
-      ['copa-bronce-world-team-1', standingCountry('BRONCE', 4, 'Alemania'), '4.º Bronce'],
-      ['copa-bronce-world-team-2', standingCountry('BRONCE', 5, 'Venezuela'), '5.º Bronce']
-    ];
-    bronze.forEach(([id, country, label]) => renderCupTeam(document.getElementById(id), country, null, '', label));
-  };
-  const upcoming = data.upcoming;
-  const upcomingContainer = document.getElementById('mundial-proxima-partidos');
-  const renderUpcoming = () => {
-    if (!upcomingContainer) return;
-    upcomingContainer.replaceChildren();
-    const now = Date.now();
-    const future = (data.matches || []).filter(match =>
-      match.date && match.time && ['scheduled', 'rescheduled', 'live'].includes(match.status) &&
-      Date.parse(`${match.date}T23:59:59-05:00`) >= now);
-    future.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
-    const days = [];
-    for (const match of future) {
-      let day = days.find(item => item.date === match.date);
-      if (!day) {
-        day = {date: match.date, label: new Date(`${match.date}T12:00:00`).toLocaleDateString('es-EC',
-          {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}), matches: []};
-        days.push(day);
+    const host = document.getElementById('mundial-finales-lista');
+    if (!host) return;
+    host.replaceChildren();
+    for (const [title, code, stages] of cups) {
+      const games = (data.matches || []).filter(match => stages.includes(match.stage) && match.phase)
+        .sort((a, b) => phases.findIndex(([phase]) => phase === a.phase) - phases.findIndex(([phase]) => phase === b.phase));
+      if (!games.length) continue;
+      const cup = element('section');
+      cup.className = `copa-final-${code}`;
+      const list = element('ol');
+      for (const match of games) {
+        const label = (phases.find(([phase]) => phase === match.phase) || [])[1] || '';
+        list.append(matchRow(match, isFinal(match) ? label : `${label} · sin marcador por ahora`));
       }
-      day.matches.push(match);
-    }
-    const title = document.getElementById('proxima-fecha-title');
-    if (title) title.textContent = days.length
-      ? `Próximos partidos · Fecha ${Math.max(...future.map(match => match.round))}`
-      : 'Próximos partidos';
-    const timeLabel = value => {
-      const [hour, minute] = value.split(':').map(Number);
-      return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour >= 12 ? 'p. m.' : 'a. m.'}`;
-    };
-    for (const day of days) {
-      const dayCard = element('section');
-      dayCard.className = 'mundial-upcoming-day';
-      const heading = element('h4', day.label);
-      dayCard.append(heading);
-      const games = element('ol');
-      games.className = 'mundial-upcoming-games';
-      for (const match of day.matches) {
-        const {home, away} = match;
-        const start = match.time;
-        const game = element('li');
-        game.className = 'mundial-upcoming-game';
-        if (match?.status === 'live') game.classList.add('is-live');
-        const time = element('time', timeLabel(start));
-        time.dateTime = `${day.date}T${start}:00-05:00`;
-        const matchup = element('div');
-        matchup.className = 'mundial-upcoming-matchup';
-        for (const country of [home, away]) {
-          const side = element('div');
-          side.className = 'mundial-upcoming-team';
-          const names = element('span');
-          names.append(element('strong', country), element('small', teams.get(country)?.club || ''));
-          side.append(flag(country), names);
-          matchup.append(side);
-          if (country === home) matchup.append(element('span', match?.status === 'live' ? `${match.homeGoals} – ${match.awayGoals}` : 'vs'));
-        }
-        game.append(time, matchup);
-        if (match.stage && match.stage !== 'FASE1') game.append(element('small', matchStageLabel(match)));
-        if (match?.status === 'live') game.append(element('strong', 'EN JUEGO'));
-        games.append(game);
-      }
-      if (games.children.length) {
-        dayCard.append(games);
-        upcomingContainer.append(dayCard);
-      }
-    }
-    if (!future.length) upcomingContainer.append(element('p', 'No hay partidos pendientes programados. Consulta los marcadores en Resultados.'));
-    const rest = document.getElementById('mundial-proxima-descanso');
-    if (rest) rest.hidden = !future.length || !upcoming?.bye || future.some(match => match.round !== (upcoming.byeRound || upcoming.round));
-    if (rest && upcoming.bye && !rest.children.length) {
-      const byes = Array.isArray(upcoming.bye) ? upcoming.bye : [upcoming.bye];
-      rest.append(element('strong', byes.length > 1 ? 'Descansan:' : 'Descansa:'));
-      for (const country of byes) {
-        const club = teams.get(country)?.club;
-        rest.append(flag(country), element('span', `${country}${club ? ` (${club})` : ''}`));
-      }
+      cup.append(element('h4', title), list);
+      host.append(cup);
     }
   };
-  renderUpcoming();
   const matches = () => {
     const container = document.getElementById('mundial-partidos');
     container.replaceChildren();
@@ -164,33 +81,13 @@
       container.append(element('p', 'Los resultados de esta fecha todavía no están publicados.'));
       return;
     }
+    const list = element('ol');
     for (const match of selected) {
-      const card = element('article');
-      card.className = 'mundial-match';
-      const matchup = element('div');
-      matchup.className = 'mundial-matchup';
-      for (const country of [match.home, match.away]) {
-        const side = element('div');
-        side.className = 'mundial-side';
-        side.append(flag(country), element('h4', country), element('small', teams.get(country).club));
-        matchup.append(side);
-      }
-      const suspended = match.status === 'suspended';
-      const pending = match.status === 'rescheduled' || match.status === 'scheduled';
-      const live = match.status === 'live';
-      if (live) card.classList.add('is-live');
-      card.append(element('span', `FECHA ${match.round} · ${matchStageLabel(match)} · ${live ? 'EN JUEGO' : pending ? 'PENDIENTE' : suspended ? 'SUSPENDIDO' : 'FINALIZADO'}`), matchup);
-      const score = element('p', pending ? 'Pendiente de jugar' : suspended ? 'Esperando decisión' : `${match.homeGoals} – ${match.awayGoals}`);
-      score.className = suspended || pending ? 'mundial-match-status' : 'mundial-score';
-      card.append(score);
-      if (live && match.updatedAt) card.append(element('small', `Marcador actualizado a las ${new Date(match.updatedAt).toLocaleTimeString('es-EC', {timeZone: 'America/Guayaquil', hour: '2-digit', minute: '2-digit'})}`));
-      if (match.goleadores_pendientes) card.append(element('small', `${match.goleadores_pendientes} goles por atribuir a jugadores`));
-      if (match.date) {
-        const [year, month, day] = match.date.split('-');
-        card.append(element('small', `${day}/${month}/${year}${match.time ? ' · ' + match.time : ''}`));
-      }
-      container.append(card);
+      const status = match.status === 'live' ? 'En juego' : match.status === 'suspended' ? 'Suspendido'
+        : isFinal(match) ? matchStageLabel(match) : 'Sin marcador por ahora';
+      list.append(matchRow(match, status));
     }
+    container.append(list);
   };
   // La API suma partidos nuevos a los acumulados oficiales de la fecha 6.
   const groups = document.getElementById('mundial-grupos');
@@ -203,7 +100,7 @@
     wrapper.setAttribute('role', 'region');
     wrapper.setAttribute('aria-label', `${group}: tabla de posiciones`);
     const table = element('table');
-    table.append(element('caption', `${group.toUpperCase()} - FASE 1 FINALIZADA · GRUPOS DEFINIDOS`));
+    table.append(element('caption', `${group.toUpperCase()} - PRIMERA FASE`));
     const head = element('thead');
     const titles = element('tr');
     ['#', 'Selección / equipo', 'Pts', 'PJ', 'DG', 'PG', 'PE', 'PP', 'GF', 'GC'].forEach((label, index) => {
@@ -275,7 +172,7 @@
       });
       card.append(list);
       card.append(element('p', code === 'A' ? 'Todos contra todos · 3 fechas.'
-        : code === 'B' ? 'Todos contra todos · 4 partidos por equipo; calendario por anunciar.'
+        : code === 'B' ? 'Todos contra todos · 4 partidos por equipo.'
           : 'Todos contra todos · 5 fechas.'));
       groupHost.append(card);
       if (Array.isArray(group) || group.standings) {
@@ -317,7 +214,7 @@
     const status = document.getElementById('copa-format-status');
     if (status) {
       status.textContent = confirmed
-        ? 'La nueva fase terminó: los clasificados para Oro y Plata ya se pueden anunciar.'
+        ? ''
         : format.tiePendingReview
           ? 'La nueva fase terminó con un empate que requiere revisión de la organización antes de anunciar semifinalistas.'
           : '';
@@ -330,7 +227,7 @@
       const qualified = confirmed ? format.qualified[cup] : [];
       card.append(element('p', qualified.length
         ? `Clasificados: ${qualified.join(' · ')}`
-        : 'Clasificados por definir después de jugar la nueva fase.'));
+        : 'Clasificados no disponibles por ahora.'));
       cupsHost.append(card);
     }
   };
@@ -454,16 +351,15 @@
           round.append(new Option(`Fecha ${value}`, String(value)));
       }
       if (!round.dataset.touched) round.value = String(Math.max(...rounds));
-      document.getElementById('posiciones-actualizacion').textContent = `Primera fase: ${live.firstPhaseNote}. Estas tablas se conservan como historial; arriba está la clasificación vigente de la fase 2.`;
+      document.getElementById('posiciones-actualizacion').textContent = `Primera fase: ${live.firstPhaseNote}. Arriba está la clasificación final de la fase 2.`;
       document.getElementById('goleadores-actualizacion').textContent = live.goleadoresPendientes
-        ? `Top 20 actualizado. Hay ${live.goleadoresPendientes} goles de partidos publicados aún sin atribuir a jugadores.`
-        : 'Top 20 actualizado con los goleadores registrados de todos los partidos publicados.';
+        ? `Goleadores de todo el torneo. Hay ${live.goleadoresPendientes} goles que no se han atribuido a un jugador.`
+        : 'Goleadores de todo el torneo.';
       document.getElementById('goleadores-caption').textContent = `Top 20 de goleadores · fecha ${live.throughRound}`;
       renderStandings();
       renderFormat();
       renderFinals();
       matches();
-      renderUpcoming();
       scorers();
       renderAwards();
     } catch {

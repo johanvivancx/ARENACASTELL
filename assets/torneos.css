@@ -1,0 +1,273 @@
+/* Página de torneos. Negro y plata; el dorado se reserva para el premio. */
+@font-face { font-family: "Archivo"; src: url("fonts/archivo-latin.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+
+body[data-page="torneos"] {
+  --font: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --tinta: #f3f4f5;
+  --suave: #a9afb4;
+  --linea: #33383c;
+  --fondo: #0d0f11;
+  --relieve: #16191c;
+  background: var(--fondo);
+}
+body[data-page="torneos"] :is(button, select, input) { font-family: inherit; }
+#contenido { padding: 0; }
+.torneos-contenido :is(h2, h3, h4, p, dl, dd) { margin: 0; }
+.torneos-contenido :is(h2, .torneo-cabecera h3, .pasochoa-pasada h3) { color: var(--tinta); font-stretch: 118%; font-weight: 560; letter-spacing: -.025em; line-height: 1.08; text-wrap: balance; }
+.torneos-contenido h2 { font-size: clamp(29px, 3.7vw, 48px); }
+.torneos-contenido a:not(.btn) { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.torneos-contenido .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border-radius: 2px; font-size: 15px; font-weight: 600; }
+.torneos-contenido .btn[hidden], .torneos-contenido [hidden] { display: none; }
+.torneos-contenido :is(a, button, summary, select, input, [tabindex]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.torneo-estado { color: var(--suave); font-size: 16px; line-height: 1.5; }
+.panel-nota { color: var(--suave); font-size: 14px; line-height: 1.6; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Índice fijo */
+.torneos-barra { position: sticky; top: 0; z-index: 8; border-bottom: 1px solid var(--linea); background: #0d0f11; }
+.torneos-barra .container { display: flex; align-items: center; gap: clamp(20px, 5vw, 64px); }
+.torneos-barra h1 { margin: 0; color: var(--tinta); font-size: 19px; font-stretch: 118%; font-weight: 600; letter-spacing: -.01em; line-height: 1; }
+.torneos-barra nav { position: relative; display: flex; gap: clamp(18px, 2.6vw, 34px); min-width: 0; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.torneos-barra nav::-webkit-scrollbar, .pestanas::-webkit-scrollbar { display: none; }
+.torneos-barra a { flex: 0 0 auto; display: flex; align-items: center; min-height: 58px; border-bottom: 2px solid transparent; color: var(--suave); font-size: 15px; font-weight: 500; text-decoration: none; }
+.torneos-barra a:hover { color: #fff; }
+.torneos-barra a[aria-current] { border-bottom-color: var(--tinta); color: #fff; }
+.torneos-barra a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.league, .torneo-vivo, .pasochoa-proxima, .anteriores, .mundial-section, .pasochoa-pasada { scroll-margin-top: -42px; }
+.pestanas { scroll-margin-top: -18px; }
+
+/* League Castell */
+.league { position: relative; overflow: hidden; background: #0a0b0d; }
+.league-bandera { position: absolute; top: 0; right: 0; width: 66%; height: 82%; object-fit: cover; object-position: 50% 40%; -webkit-mask: linear-gradient(90deg, transparent 2%, #000 46%), linear-gradient(#000 62%, transparent 98%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent 2%, #000 46%), linear-gradient(#000 62%, transparent 98%); mask-composite: intersect; }
+.league .container { position: relative; padding-block: clamp(52px, 6vw, 88px) 36px; }
+.league .torneo-estado { color: #d5d9dc; }
+.league h2 { max-width: 7.2em; margin: 14px 0 0; font-size: clamp(50px, 7.4vw, 104px); font-stretch: 125%; font-weight: 620; letter-spacing: -.045em; line-height: .95; }
+.league-premio { display: flex; align-items: center; gap: 18px; padding-top: clamp(24px, 3vw, 40px); }
+.league-premio strong { color: #dcc392; font-size: clamp(48px, 5vw, 70px); font-stretch: 118%; font-weight: 560; letter-spacing: -.045em; line-height: 1; font-variant-numeric: lining-nums; }
+.league-premio span { color: #e5e8ea; font-size: 17px; line-height: 1.45; }
+.league-accion { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 26px; margin-top: 30px; }
+.league-accion .btn { background: #f1f2f3; border-color: #f1f2f3; color: #101214; }
+.datos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 32px; }
+.league .datos { margin-top: clamp(44px, 5.5vw, 78px); }
+.datos > div { padding: 16px 0; border-top: 1px solid #4b5156; }
+.datos dt { color: var(--suave); font-size: 14px; }
+.datos dd { color: var(--tinta); font-size: 16px; font-weight: 560; line-height: 1.45; }
+
+/* Torneo en juego: banda plateada */
+.torneo-vivo { --tinta: #131517; --suave: #565d63; --linea: #c5cacd; --relieve: #f7f8f8; padding-block: clamp(48px, 6vw, 84px); background: #e7e9eb; color: var(--tinta); }
+.torneo-cabecera { display: flex; align-items: end; justify-content: space-between; gap: 14px 40px; }
+.torneo-cabecera h2, .torneo-cabecera h3, .pasochoa-proxima h2, .pasochoa-pasada h3 { margin-top: 6px; }
+.torneo-cabecera > p { color: var(--suave); font-size: 15px; line-height: 1.6; text-align: right; }
+.pestanas { position: relative; display: flex; gap: clamp(20px, 2.6vw, 36px); margin-top: 26px; overflow-x: auto; border-bottom: 1px solid var(--linea); scrollbar-width: none; }
+.pestanas a { flex: 0 0 auto; display: flex; align-items: center; min-height: 50px; border-bottom: 3px solid transparent; font-size: 16px; font-weight: 500; }
+.torneos-contenido .pestanas a { color: var(--suave); text-decoration: none; }
+.torneos-contenido .pestanas a:hover { color: var(--tinta); }
+.torneos-contenido .pestanas a[aria-selected="true"] { border-bottom-color: var(--tinta); color: var(--tinta); font-weight: 600; }
+.torneos-contenido .pestanas a:focus-visible { outline-offset: -4px; }
+.torneo-mensaje { margin-top: 18px !important; font-size: 15px; }
+.panel-torneo { padding-top: 32px; }
+.panel-torneo > .panel-nota { margin-top: 20px; }
+
+/* Partidos: local, hora o marcador, visitante */
+.jornadas, .posiciones-grupos, .equipos-grupos, .finales-copas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(32px, 5vw, 72px); align-items: start; }
+.jornadas:not([hidden]) + .jornadas { margin-top: 40px; }
+.jornada h3, .equipos-grupos h3, .finales-copas h4 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; padding-bottom: 12px; color: var(--tinta); font-size: 19px; font-weight: 620; letter-spacing: -.01em; line-height: 1.4; }
+.jornada h3 span { color: var(--suave); font-size: 15px; font-weight: 450; letter-spacing: 0; }
+.jornada[data-hoy] h3::after { content: "Hoy"; align-self: center; margin-left: auto; padding: 3px 12px; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 560; letter-spacing: 0; }
+.torneos-contenido :is(.jornada, .finales-copas, .mundial-matches) ol { margin: 0; padding: 0; list-style: none; }
+.partido { display: grid; grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr); gap: 0 12px; min-height: 86px; padding: 12px 0; border-top: 1px solid var(--linea); text-align: center; }
+.partido time { grid-column: 2; grid-row: 1; align-self: end; color: var(--tinta); font-size: 15px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.partido-estado { grid-column: 2; grid-row: 2; align-self: start; color: var(--suave); font-size: 13px; line-height: 1.35; }
+.partido-equipos { display: contents; }
+.partido-equipo { grid-row: 1 / 3; grid-column: 3; display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--tinta); font-size: 16px; font-weight: 500; line-height: 1.3; text-align: left; }
+.partido-equipo:first-child { grid-column: 1; flex-direction: row-reverse; text-align: right; }
+.partido-equipo img { order: 1; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.partido-equipo .mundial-flag { flex-basis: 30px; width: 30px; height: 21px; border-radius: 2px; }
+.partido-equipo span { order: 2; min-width: 0; overflow-wrap: break-word; }
+.partido-equipo small { display: block; color: var(--suave); font-size: 14px; font-weight: 400; }
+.partido-goles { min-width: 1.2em; color: var(--suave); font-size: 27px; font-stretch: 112%; font-weight: 500; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.partido-goles:empty { display: none; }
+.partido-equipo.gana, .partido-equipo.gana .partido-goles { color: var(--tinta); font-weight: 680; }
+.partido-equipo.gana small { font-weight: 400; }
+.partido.en-vivo .partido-estado { justify-self: center; padding: 2px 10px; background: var(--tinta); color: var(--relieve); font-weight: 560; }
+.partido.en-vivo .partido-goles { color: var(--tinta); }
+.partido-definicion { min-height: 64px; align-items: center; }
+.partido-definicion time { align-self: center; }
+.partido-definicion strong { grid-column: 1; grid-row: 1; color: var(--tinta); font-weight: 560; line-height: 1.4; text-align: right; }
+.partido-definicion span { grid-column: 3; grid-row: 1; color: var(--suave); font-size: 15px; text-align: left; }
+
+/* Tablas */
+.torneos-contenido .table-wrap { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.torneos-contenido table { width: 100%; border-collapse: collapse; background: transparent; font-variant-numeric: tabular-nums; }
+.torneos-contenido caption { padding: 0 0 12px; background: transparent; color: var(--tinta); font-size: 19px; font-weight: 620; letter-spacing: -.01em; line-height: 1.4; text-align: left; text-transform: none; }
+.torneos-contenido :is(th, td) { padding: 12px 8px; border: 0; border-top: 1px solid var(--linea); background: transparent; color: var(--tinta); font-size: 15px; font-weight: 450; letter-spacing: 0; text-transform: none; }
+.torneos-contenido thead th { color: var(--suave); font-size: 14px; }
+.torneos-contenido tbody tr:hover { background: transparent; }
+.posiciones-tabla table { min-width: 0; }
+.posiciones-tabla :is(th, td) { text-align: center; white-space: nowrap; }
+.posiciones-tabla abbr { text-decoration: none; }
+.posiciones-tabla tr > :first-child { width: 26px; padding-left: 0; text-align: left; }
+.posiciones-tabla tr > :last-child { padding-right: 0; text-align: right; }
+.posiciones-tabla tr > :nth-child(2) { width: 100%; text-align: left; white-space: normal; }
+.torneos-contenido td.puntos { font-size: 19px; font-weight: 680; }
+.posiciones-equipo { display: flex; align-items: center; gap: 12px; font-weight: 560; line-height: 1.3; }
+.posiciones-equipo img { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+.posiciones-mas { display: none; }
+.equipos-grupos ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+.equipos-grupos li { display: flex; align-items: center; gap: 16px; min-height: 104px; border-top: 1px solid var(--linea); font-weight: 560; line-height: 1.35; }
+.equipos-grupos li img { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+
+/* Pasochoa Cup */
+.pasochoa-proxima { padding-block: clamp(48px, 6vw, 84px); }
+.pasochoa-proxima .container { display: grid; grid-template-columns: clamp(200px, 25vw, 310px) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.pasochoa-proxima .container > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 62%; }
+.pasochoa-proxima .datos { margin: 26px 0 10px; gap: 0 24px; }
+.pasochoa-estado { color: var(--tinta); font-weight: 560; }
+.pasochoa-proxima .panel-nota { max-width: 64ch; margin-top: 4px; }
+.pasochoa-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 26px; margin-top: 22px; }
+.torneos-contenido .btn.secondary { border-color: #737a80; background: transparent; color: var(--tinta); }
+.torneos-contenido .btn.secondary:hover { background: #24282b; }
+
+/* Torneos anteriores */
+.anteriores { padding-block: clamp(48px, 6vw, 84px); border-top: 1px solid var(--linea); }
+body[data-page="torneos"] .mundial-section { margin: 34px 0 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.anteriores article h3 { font-size: clamp(22px, 2.3vw, 29px); }
+.campeones { margin-top: 22px; }
+.torneos-contenido .campeones :is(th, td) { padding: 17px 24px 17px 0; text-align: left; vertical-align: baseline; }
+.torneos-contenido .campeones thead th { padding-block: 10px; }
+.campeones tr > :first-child { width: 17%; }
+.campeones tr > :nth-child(2) { width: 46%; }
+.torneos-contenido .campeones tbody th, .campeones td:last-child { color: var(--suave); }
+.campeones strong { margin-right: 10px; font-size: 22px; font-stretch: 112%; font-weight: 580; letter-spacing: -.015em; }
+.campeones span { color: var(--suave); }
+.historial, .copa-format-details, .copa-more-info, .pasochoa-archive-details { border-block: 1px solid var(--linea); }
+.copa-format-details + .copa-format-details, .copa-format-details + .copa-more-info { border-top: 0; }
+.torneos-contenido details > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 8px 0; color: var(--tinta); font-size: 16px; font-weight: 560; line-height: 1.4; cursor: pointer; list-style: none; }
+.torneos-contenido details > summary::-webkit-details-marker { display: none; }
+.torneos-contenido details > summary::before { content: none; }
+.torneos-contenido details:not(.mundial-rosters details) > summary::after { content: "+"; color: var(--suave); font-size: 25px; font-weight: 300; line-height: 1; }
+.torneos-contenido details[open]:not(.mundial-rosters details) > summary::after { content: "−"; }
+.copa-format-details summary span { display: none; }
+.historial .pestanas { margin-top: 0; }
+body[data-page="torneos"] .historial > section { margin: 0; padding: 28px 0 34px; }
+.historial > section > h3 { margin-bottom: 16px; color: var(--tinta); font-size: 21px; font-weight: 620; letter-spacing: -.015em; }
+.historial > section > p { color: var(--suave); line-height: 1.6; }
+.historial > section > p + :is(label, div, details) { margin-top: 18px; }
+.historial label { display: block; color: var(--suave); font-size: 15px; }
+body[data-page="torneos"] :is(.historial select, #mundial-buscar-equipo) { min-height: 48px; margin: 8px 0 20px; border: 1px solid #596066; border-radius: 2px; background-color: var(--relieve); color: var(--tinta); font-size: 16px; }
+body[data-page="torneos"] .finales-copas section { margin: 0; }
+.mundial-section .mundial-matches { display: block; }
+.mundial-matches ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 5vw, 72px); }
+.copa-format-standings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px clamp(32px, 5vw, 72px); margin: 24px 0; }
+.copa-format-standings .copa-format-table:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.copa-format-table, .historial .table-wrap { min-width: 0; overflow-x: auto; }
+.torneos-contenido .copa-format-table :is(th, td) { padding-inline: 6px; }
+.copa-format-table caption { font-size: 16px; }
+.copa-format-table td:nth-child(n+3), .copa-format-table th:nth-child(n+3) { text-align: center; }
+.copa-format-table .mundial-flag { width: 25px; height: 17px; margin-right: 8px; vertical-align: middle; }
+.copa-format-groups, .copa-format-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; margin: 22px 0; }
+.copa-format-cups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; margin: 22px 0; }
+.historial :is(.copa-format-group, .copa-format-cup, .copa-format-rules article) h4, .copa-bronze-rules h4 { padding-bottom: 10px; color: var(--tinta); font-size: 16px; font-weight: 620; }
+.copa-format-group ol { margin: 0; padding: 0; list-style: none; }
+.copa-format-group li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--linea); font-size: 15px; line-height: 1.35; }
+.copa-format-group li b { flex: 0 0 24px; color: var(--suave); font-weight: 500; }
+.copa-format-group li .mundial-flag { width: 28px; height: 19px; object-fit: cover; }
+.copa-format-group li :is(strong, small) { display: block; font-weight: 560; }
+.copa-format-group li small { color: var(--suave); font-size: 14px; font-weight: 400; }
+.historial :is(.copa-format-group, .copa-format-cup, .copa-format-rules) p, .copa-format-detail-body, .copa-more-info-body { color: #c9ced1; font-size: 15px; line-height: 1.6; }
+.copa-format-group > p { margin-top: 12px; }
+.copa-format-bonus { padding: 4px 0 24px; color: #c9ced1; line-height: 1.6; }
+.copa-format-bonus strong { margin-right: 10px; color: var(--tinta); }
+.copa-format-detail-body, .copa-more-info-body { padding: 4px 0 26px; }
+.copa-bronze-rules ul { margin: 10px 0 0; padding-left: 20px; }
+.copa-format-posters { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); gap: 28px; padding-bottom: 26px; }
+.copa-format-posters figure { margin: 0; }
+.copa-format-posters img { display: block; width: 100%; height: auto; }
+.copa-format-posters figcaption { margin-top: 10px; color: var(--suave); font-size: 14px; }
+.mundial-rosters { gap: 0 clamp(32px, 5vw, 72px); }
+body[data-page="torneos"] .mundial-rosters details { border: 0; border-top: 1px solid var(--linea); border-radius: 0; background: transparent; }
+body[data-page="torneos"] .mundial-rosters details[open] summary { border-bottom: 0; background: transparent; }
+.mundial-rosters summary { justify-content: flex-start !important; min-height: 78px !important; }
+.mundial-rosters .mundial-flag { width: 36px; height: 25px; }
+.mundial-rosters ul { padding: 0 0 18px; columns: 2; column-gap: 28px; }
+body[data-page="torneos"] .mundial-rosters li { padding: 7px 0; border: 0; font-size: 15px; break-inside: avoid; }
+.mundial-number { flex-basis: 40px; color: var(--suave); }
+.mundial-mvp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+body[data-page="torneos"] .mundial-mvp-card { border: 0; border-radius: 0; background: transparent; }
+.mundial-mvp-card > a > img { object-fit: cover; }
+.mundial-mvp-card figcaption { padding: 12px 0 0; }
+.mundial-mvp-card figcaption small { display: none; }
+.mundial-mvp-card h4 { margin: 0 0 6px !important; font-size: 16px; line-height: 1.35; }
+.mundial-mvp-card .mundial-player-identity { color: var(--suave); font-size: 15px; }
+.mundial-legend { padding-bottom: 20px; color: var(--suave); font-size: 14px; }
+.mundial-points { color: var(--tinta); font-weight: 680; }
+
+body[data-page="torneos"] .pasochoa-pasada { display: grid; grid-template-columns: clamp(220px, 30vw, 380px) minmax(0, 1fr); gap: 26px clamp(28px, 5vw, 72px); align-items: center; margin-top: clamp(44px, 5vw, 68px); }
+.pasochoa-pasada > a img { display: block; width: 100%; height: auto; }
+.pasochoa-pasada > div > p:last-child { max-width: 56ch; margin-top: 14px; color: #c9ced1; line-height: 1.65; }
+.pasochoa-pasada .pasochoa-archive-details { grid-column: 1 / -1; }
+.pasochoa-archive-details .pasochoa-gallery { padding: 8px 0 26px; }
+body[data-page="torneos"] .pasochoa-photo, body[data-page="torneos"] .pasochoa-photo img { border: 0; border-radius: 0; background: transparent; }
+
+@media (max-width: 1000px) {
+  .datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jornadas, .finales-copas, .mundial-matches ol, .copa-format-standings, .posiciones-grupos { grid-template-columns: minmax(0, 1fr); }
+  .mundial-mvp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .torneos-barra .container { gap: 22px; padding-right: 0; }
+  .torneos-barra h1 { font-size: 17px; }
+  .torneos-barra nav { margin-left: 0; padding-right: 20px; }
+  .torneos-barra a { min-height: 52px; }
+  .league-bandera { width: 100%; height: 280px; object-position: 50% 30%; -webkit-mask: linear-gradient(#000 50%, transparent); mask: linear-gradient(#000 50%, transparent); }
+  .league .container { padding-block: 272px 28px; }
+  .league h2 { margin-top: 6px; font-size: clamp(42px, 13.2vw, 84px); }
+  .league-premio { padding-top: 20px; }
+  .league-premio strong { font-size: 52px; }
+  .league-premio span { font-size: 16px; }
+  .league-accion { margin-top: 22px; }
+  .league-accion .btn, .pasochoa-acciones .btn { width: 100%; padding-inline: 14px; }
+  .league .datos { margin-top: 28px; }
+  .datos { gap: 0 20px; }
+  .datos > div { padding: 12px 0; }
+  .torneo-cabecera { display: block; }
+  .torneo-cabecera > p { margin-top: 10px; text-align: left; }
+  .pestanas { margin-top: 18px; }
+  .panel-torneo { padding-top: 24px; }
+  .jornadas, .equipos-grupos { gap: 32px; }
+  .equipos-grupos, .copa-format-groups, .copa-format-rules, .copa-format-cups { grid-template-columns: minmax(0, 1fr); }
+  /* En el celular cada equipo ocupa una línea y el marcador queda a la derecha. */
+  .partido { grid-template-columns: 78px minmax(0, 1fr); gap: 0 12px; min-height: 0; padding: 13px 0; text-align: left; }
+  .partido time { grid-column: 1; align-self: center; }
+  .partido-estado { grid-column: 1; align-self: center; }
+  .partido-equipos { grid-column: 2; grid-row: 1 / 3; display: grid; gap: 8px; }
+  .partido-equipo, .partido-equipo:first-child { grid-row: auto; grid-column: 1; flex-direction: row; text-align: left; }
+  .partido-equipo img { order: 0; flex-basis: 32px; width: 32px; height: 32px; }
+  .partido-equipo span { order: 1; flex: 1; }
+  .partido-goles { order: 2; font-size: 21px; text-align: right; }
+  .partido.en-vivo .partido-estado { justify-self: start; }
+  .partido-definicion .partido-equipos { grid-row: 1; display: block; }
+  .partido-definicion :is(strong, span) { display: block; text-align: left; }
+  .posiciones-mas { display: inline-flex; align-items: center; min-height: 46px; margin-top: 22px; padding: 0 18px; border: 1px solid #838a90; border-radius: 2px; background: transparent; color: var(--tinta); font-size: 15px; font-weight: 560; cursor: pointer; }
+  .panel-torneo:not(.tabla-completa) .extra { display: none; }
+  .tabla-completa .posiciones-tabla table { min-width: 560px; }
+  .equipos-grupos ul { gap: 0 14px; }
+  .equipos-grupos li { gap: 12px; min-height: 84px; font-size: 15px; }
+  .equipos-grupos li img { flex-basis: 52px; width: 52px; height: 52px; }
+  .pasochoa-proxima .container, body[data-page="torneos"] .pasochoa-pasada { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .pasochoa-proxima .container > img { aspect-ratio: 16 / 10; }
+  .campeones, .campeones tbody { display: block; }
+  .campeones thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .campeones tbody tr { display: grid; grid-template-columns: 68px minmax(0, 1fr); padding: 14px 0; border-top: 1px solid var(--linea); }
+  .torneos-contenido .campeones tbody :is(th, td) { width: auto; padding: 0; border: 0; white-space: normal; }
+  .campeones td:last-child { grid-column: 2; }
+  .mundial-rosters ul { columns: 1; }
+  #mundial-goleadores caption { padding-inline: 0; }
+  #mundial-goleadores tr { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 0 8px; padding: 11px 0; border: 0; border-top: 1px solid var(--linea); }
+  #mundial-goleadores tr td { padding: 0; border: 0; line-height: 1.45; }
+  #mundial-goleadores td[data-label="Equipo"] { color: var(--suave); font-size: 14px; }
+  #mundial-goleadores td[data-label]::before { content: none; }
+  #mundial-goleadores td[data-label="Dorsal"] { display: none; }
+  #mundial-goleadores td[data-label="Goles"] { grid-column: 3; grid-row: 1 / 3; align-self: center; font-size: 20px; font-weight: 680; }
+  .copa-format-posters { grid-template-columns: minmax(0, 1fr); }
+}

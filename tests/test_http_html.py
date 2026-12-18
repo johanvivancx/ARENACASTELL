@@ -142,38 +142,29 @@ def test_http_archivos_privados_y_html(conn):
         assert request('/api/catalog')[0]==200
 
 
-def test_torneos_publica_finales_automaticas_y_primer_finalista():
+def test_torneos_ordena_proximo_actual_y_anteriores():
+    page=(STATIC/'pages/torneos.html').read_text(encoding='utf-8')
+    orden=[page.index(f'id="{ancla}"') for ancla in
+           ('league-castell','cuadrangular-navideno','pasochoa-sexta','torneos-anteriores','mundial-campeones','pasochoa-cup')]
+    assert orden==sorted(orden)
+    for ancla in ('navidad-partidos','navidad-posiciones','mundial-resultados','mundial-posiciones','mundial-goleadores'):
+        assert page.count(f'id="{ancla}"')==1
+
+
+def test_mundial_de_clubes_se_muestra_como_terminado():
     page=(STATIC/'pages/torneos.html').read_text(encoding='utf-8')
     script=(STATIC/'assets/copa-castell.js').read_text(encoding='utf-8')
-    fallback=(STATIC/'assets/copa-castell-datos.js').read_text(encoding='utf-8')
-    assert 'GRAN FINAL · 5 DE DICIEMBRE DE 2026' in page
-    assert 'copa-oro-final-team-2' in page and 'Portugal' in page and 'Chancletas · primer finalista' in page
-    assert 'primer-finalista-copa-oro-chancletas-portugal.png' in page
-    assert "semifinalResult('ORO', ['Francia', 'Portugal'], {winner: 'Portugal', loser: 'Francia'})" in script
-    assert "semifinalResult('PLATA', ['Marruecos', 'Japón'])" in script
-    assert 'renderFinals();' in script
-    assert '"home": "Francia", "away": "Portugal", "status": "scheduled"' in fallback
+    historial=page[page.index('id="mundial-campeones"'):page.index('id="pasochoa-cup"')]
+    for campeon in ('Chancletas','Los Gatitos','Papas Chacas'):
+        assert campeon in historial
+    assert 'Por definir' not in historial and 'GRAN FINAL' not in historial
+    assert 'mundial-finales-lista' in page and 'mundial-finales-lista' in script
 
 
-def test_torneos_muestra_cruces_decisivos_y_esconde_tablas():
+def test_league_castell_no_promete_inscripcion_en_el_sistema():
     page=(STATIC/'pages/torneos.html').read_text(encoding='utf-8')
-    script=(STATIC/'assets/copa-castell.js').read_text(encoding='utf-8')
-    assert 'Tercer puesto de la Copa Oro' in page
-    assert 'Francia</b><small>Fnatik · espera rival' in page
-    assert 'FINAL · COPA BRONCE' in page and 'Uruguay' in page and 'Colombia' in page
-    assert 'TERCER PUESTO · BRONCE' in page and 'España' in page and 'Brasil' in page
-    assert 'COPA CASTELL MUNDIAL' in page and 'Alemania' in page and 'Venezuela' in page
-    assert '<details class="copa-format-details copa-current-standings">' in page
-    assert 'Mostrar tablas oficiales de la fase 2 y Bronce' in page
-    assert "standingCountry('B', 5, 'Colombia')" in script
-    assert 'copa-oro-third-team-2' in script and 'copa-plata-third-team-2' in script
-
-
-def test_torneos_muestra_tres_cupos_del_cuadrangular_navideno():
-    page=(STATIC/'pages/torneos.html').read_text(encoding='utf-8')
-    migration=(STATIC/'sql/migrations/028_cuadrangular_navideno.sql').read_text(encoding='utf-8')
-    assert '3 cupos disponibles · Inscripción gratuita' in page
-    assert 'cupos=3' in migration
+    league=page[page.index('id="league-castell"'):page.index('id="cuadrangular-navideno"')]
+    assert 'wa.me/593999901241' in league and 'pagos_torneos.html' not in league
 
 
 def test_http_tres_flujos_completos(conn,user):
