@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="../assets/styles.css?v=20261011-programacion" />
     <link rel="stylesheet" href="../assets/site-refined.css?v=20261112-equipos" />
     <link rel="preload" href="../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../assets/torneos.css?v=20261218-foto" />
+    <link rel="stylesheet" href="../assets/torneos.css?v=20261218-identidades" />
     <script src="../assets/copa-castell-datos.js?v=20261201-finales" defer></script>
     <script src="../assets/copa-castell.js?v=20261218-historial" defer></script>
     <!-- Funciones principales del sitio -->
@@ -105,7 +105,7 @@
       <div class="torneos-contenido">
         <!-- 1. Próximo torneo -->
         <section class="league" id="league-castell" aria-labelledby="league-title">
-          <img class="league-bandera" src="../assets/league-bandera.webp" alt="" width="1086" height="622" decoding="async" />
+          <img class="league-bandera" src="../assets/league-bandera.webp?v=2" alt="" width="1086" height="622" decoding="async" />
           <div class="container">
             <p class="torneo-estado">Próximo torneo, fútbol 7</p>
             <h2 id="league-title">League Castell</h2>
@@ -305,15 +305,26 @@
               </div>
               <p>15 equipos, del 28 de agosto al 5 de diciembre</p>
             </header>
-            <table class="campeones">
-              <caption class="solo-lector">Campeones del Mundial de Clubes 2026</caption>
-              <thead><tr><th scope="col">Copa</th><th scope="col">Campeón</th><th scope="col">Final</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Oro</th><td><strong>Chancletas</strong> <span>Portugal</span></td><td>6–5 a Real Coholicos, Ecuador</td></tr>
-                <tr><th scope="row">Plata</th><td><strong>Los Gatitos</strong> <span>Cabo Verde</span></td><td>4–2 a Q’Leones, Marruecos</td></tr>
-                <tr><th scope="row">Bronce</th><td><strong>Papas Chacas</strong> <span>Uruguay</span></td><td>7–1 a Fruta Si, Colombia</td></tr>
-              </tbody>
-            </table>
+            <ol class="campeones" aria-label="Campeones del Mundial de Clubes 2026">
+              <li class="campeon-oro">
+                <p>Copa Oro</p>
+                <strong>Chancletas</strong>
+                <span><img src="../assets/banderas/pt.png" alt="" width="28" height="19" loading="lazy" /> Portugal</span>
+                <small>Ganó la final 6–5 a Real Coholicos</small>
+              </li>
+              <li class="campeon-plata">
+                <p>Copa Plata</p>
+                <strong>Los Gatitos</strong>
+                <span><img src="../assets/banderas/cv.png" alt="" width="28" height="19" loading="lazy" /> Cabo Verde</span>
+                <small>Ganó la final 4–2 a Q’Leones</small>
+              </li>
+              <li class="campeon-bronce">
+                <p>Copa Bronce</p>
+                <strong>Papas Chacas</strong>
+                <span><img src="../assets/banderas/uy.png" alt="" width="28" height="19" loading="lazy" /> Uruguay</span>
+                <small>Ganó la final 7–1 a Fruta Si</small>
+              </li>
+            </ol>
             <details class="historial" id="mundial-historial">
               <summary>Ver finales, resultados, tablas y goleadores</summary>
               <nav class="pestanas" aria-label="Historial del Mundial de Clubes" data-pestanas>
