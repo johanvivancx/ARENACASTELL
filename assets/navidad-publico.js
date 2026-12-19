@@ -23,6 +23,11 @@
     const section = document.getElementById('cuadrangular-navideno');
     const finished = Boolean(section) && today() > section.dataset.termina;
     document.querySelectorAll('[data-navidad-estado]').forEach((node) => { node.textContent = finished ? 'Finalizado' : 'En juego'; });
+    // Finales que ya se jugaron pero cuyo resultado aún no está en el sistema.
+    document.querySelectorAll('.partido-definicion').forEach((row) => {
+      const start = new Date(row.querySelector('time').dateTime).getTime();
+      if (Date.now() > start + 3600000) row.querySelector('span').textContent = 'Resultado por publicar';
+    });
     document.querySelectorAll('.jornada[data-dia]').forEach((day) => {
       if (day.dataset.dia === today()) day.dataset.hoy = 'Hoy';
       else delete day.dataset.hoy;
