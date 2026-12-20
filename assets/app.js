@@ -223,6 +223,18 @@ function loginHref() {
   return `${pageHref("iniciar_sesion.html")}?next=${encodeURIComponent(next)}`;
 }
 
+// Conserva la página actual, con sus datos, al entrar o crear la cuenta
+function updateLoginLinks() {
+  $$("[data-login-link]").forEach((el) => (el.href = loginHref()));
+  $$("[data-register-link]").forEach(
+    (el) =>
+      (el.href = loginHref().replace(
+        "iniciar_sesion.html",
+        "registrarse.html",
+      )),
+  );
+}
+
 // Actualiza el menú personal
 function updateSessionUI() {
   const user = session.usuario;
@@ -235,14 +247,8 @@ function updateSessionUI() {
   }
   document.documentElement.classList.remove("auth-pending");
   if ($("#auth-gate")) $("#auth-gate").hidden = Boolean(user);
-  $$("[data-login-link]").forEach((el) => (el.href = loginHref()));
-  $$("[data-register-link]").forEach(
-    (el) =>
-      (el.href = loginHref().replace(
-        "iniciar_sesion.html",
-        "registrarse.html",
-      )),
-  );
+  $$("[data-session-only]").forEach((el) => (el.hidden = !user));
+  updateLoginLinks();
   if (query.get("next") && ["login", "register"].includes(page))
     $$(".auth-foot a").forEach(
       (el) => (el.href += `?next=${encodeURIComponent(safeNext())}`),
@@ -361,7 +367,7 @@ function bindForm(id, action) {
 function needUser() {
   if (!session.usuario) {
     const error = new Error(
-      "Primero inicia sesión o crea tu cuenta usando el enlace sobre el formulario.",
+      "Primero inicia sesión o crea tu cuenta para continuar.",
     );
     error.status = 401;
     throw error;
@@ -471,7 +477,21 @@ function reservationSummary() {
     ["Duración", `${$("#horas").value} h`],
     ["Tarifa por hora", money(rate)],
   ]);
+  $("#inline-total").textContent = $("#summary-total").textContent;
+  $("#inline-summary").textContent = `${dates($("#fecha").value)}, ${hour || "elige la hora"}, ${$("#horas").value} h`;
+  // La selección queda en la dirección para recuperarla después de iniciar sesión.
+  const url = new URL(location.href);
+  url.searchParams.set("tipo", type);
+  url.searchParams.set("fecha", $("#fecha").value);
+  url.searchParams.set("horas", $("#horas").value);
+  if (hour) url.searchParams.set("hora", hour);
+  else url.searchParams.delete("hora");
+  history.replaceState(null, "", url);
+  updateLoginLinks();
 }
+
+// Hora elegida antes de iniciar sesión; solo se recupera una vez y si sigue libre
+let requestedHour = query.get("hora");
 
 // Carga horarios disponibles
 async function loadSlots() {
@@ -495,9 +515,12 @@ async function loadSlots() {
     $("#availability-status").textContent = count
       ? `${count} horarios disponibles para la duración elegida.`
       : "No hay horarios disponibles. Prueba otro día o una duración menor.";
-    $$("input[name=hora]").forEach((input) =>
-      input.addEventListener("change", reservationSummary),
-    );
+    $$("input[name=hora]").forEach((input) => {
+      input.addEventListener("change", reservationSummary);
+      if (input.value === requestedHour && !input.disabled) input.checked = true;
+    });
+    requestedHour = null;
+    reservationSummary();
   } catch (error) {
     if (request === availabilityRequest)
       $("#availability-status").textContent = error.message;
@@ -535,6 +558,7 @@ function initReservation() {
   const requestedDate = query.get("fecha");
   $("#fecha").value = requestedDate && requestedDate >= catalog.hoy && requestedDate <= catalog.limite
     ? requestedDate : catalog.hoy;
+  if (/^[1-6]$/.test(query.get("horas") || "")) $("#horas").value = query.get("horas");
   ["fecha", "cancha_id", "horas"].forEach((name) =>
     $(`#${name}`).addEventListener("change", loadSlots),
   );

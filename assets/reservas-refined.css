@@ -140,3 +140,16 @@ body[data-page="reserva-form"] legend { letter-spacing: -.045em; }
 .reservation-option-card [data-october-promo][hidden] { display: none; }
 .precio-habitual { margin-right: 6px; color: #aeb9b7; font-size: .6em; font-weight: 500; }
 .reservation-promo-note { margin: 0 0 18px; font-size: 13px; font-weight: 700; }
+
+/* Total y acceso junto al botón de continuar */
+.reservation-form-panel [data-session-only][hidden], .reservation-login[hidden] { display: none; }
+.reservation-total-inline { display: none; }
+.reservation-login { margin: 0 0 22px; padding: 20px; border: 1px solid #667477; border-radius: 10px; background: #22292b; }
+.reservation-login p { margin: 0 0 16px; color: #e6ebe9; line-height: 1.6; }
+.reservation-login div { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 900px) {
+  .reservation-total-inline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; padding: 16px 0; border-block: 1px solid #667477; color: #e6ebe9; font-weight: 700; }
+  .reservation-total-inline small { display: block; margin-top: 3px; color: #c2cccc; font-size: 14px; font-weight: 400; }
+  .reservation-total-inline strong { color: #fff; font-size: 30px; }
+}
+@media (max-width: 620px) { .reservation-login .btn { width: 100%; text-align: center; justify-content: center; } }

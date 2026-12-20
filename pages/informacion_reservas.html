@@ -19,9 +19,9 @@
     <!-- Estilos principales del sitio -->
     <link rel="stylesheet" href="../assets/styles.css?v=movil-chaca-5" />
     <link rel="stylesheet" href="../assets/site-refined.css?v=20261112-equipos" />
-    <link rel="stylesheet" href="../assets/reservas-refined.css?v=20261012-octubre" />
+    <link rel="stylesheet" href="../assets/reservas-refined.css?v=20261220-2" />
     <!-- Funciones principales del sitio -->
-    <script src="../assets/app.js?v=20261201-promocion" defer></script>
+    <script src="../assets/app.js?v=20261220-2" defer></script>
   </head>
 
   <body data-page="reserva-form">
@@ -96,10 +96,11 @@
         <p class="eyebrow">RESERVA EN LÍNEA · ARENA CASTELL</p>
         <h1>Elige tu momento<br /><span>en la cancha.</span></h1>
         <p>
-          Escoge el día, la hora y la ocasión. Todos los horarios corresponden a Ecuador (UTC−5).
+          Escoge el día, la hora y la ocasión. Los horarios están en hora de Ecuador.
         </p>
         <p class="reservation-october-promo" data-october-promo hidden>En octubre, la cancha por hora cuesta <strong>$20/h</strong> para fechas de juego del 1 al 31 de octubre de 2026. Verás el precio exacto antes de confirmar.</p>
-        <p class="reservation-october-promo" data-december-promo hidden>Durante diciembre, reserva la cancha por hora a <strong>$23/h</strong> para jugar del 1 al 31 de diciembre de 2026. Verás el precio exacto antes de confirmar.</p>
+        <p class="reservation-october-promo" data-december-promo data-desde="2026-12-01" data-hasta="2026-12-31" hidden>Durante diciembre, reserva la cancha por hora a <strong>$23/h</strong> para jugar del 1 al 31 de diciembre de 2026. Verás el precio exacto antes de confirmar.</p>
+        <script src="../assets/promocion.js?v=20261220"></script>
       </div>
 
       <!-- Formulario de reserva -->
@@ -110,17 +111,6 @@
           <li class="">Pago</li>
           <li class="">Confirmación</li>
         </ol>
-
-        <!-- Control de acceso -->
-        <div id="auth-gate" class="notice warning" hidden>
-          <p>
-            Para guardar tu operación,
-            <a data-login-link href="iniciar_sesion.html">inicia sesión</a>
-            o
-            <a data-register-link href="registrarse.html">crea tu cuenta</a>
-            . Así encontrarás tus pagos y comprobantes en un solo lugar.
-          </p>
-        </div>
 
         <!-- Mensajes del formulario -->
         <div id="form-message" role="alert" tabindex="-1" hidden></div>
@@ -187,7 +177,7 @@
             </fieldset>
 
             <!-- Datos de la cuenta: se muestran después de elegir el horario. -->
-            <fieldset class="form-block reservation-account-details">
+            <fieldset class="form-block reservation-account-details" data-session-only hidden>
               <legend>Datos del titular</legend>
 
               <div class="form-grid">
@@ -215,12 +205,23 @@
               <p class="small-text muted">Usaremos los datos de tu cuenta. <a href="mi_perfil.html">Actualizar mis datos</a></p>
             </fieldset>
 
+            <p class="reservation-total-inline"><span>Total <small id="inline-summary"></small></span><strong id="inline-total">—</strong></p>
+
+            <!-- Sin sesión se pide entrar; el horario elegido se conserva al volver. -->
+            <div id="auth-gate" class="reservation-login" hidden>
+              <p>Para reservar necesitas una cuenta. Volverás con el mismo horario elegido; queda confirmado cuando completes el pago.</p>
+              <div>
+                <a class="btn" data-login-link href="iniciar_sesion.html">Iniciar sesión y continuar</a>
+                <a class="btn secondary" data-register-link href="registrarse.html">Crear mi cuenta</a>
+              </div>
+            </div>
+
             <p class="small-text muted">Antes de continuar, revisa los <a href="terminos.html">términos de la reserva</a> y el <a href="privacidad.html">aviso de privacidad</a>. El pago y la confirmación se muestran en el siguiente paso.</p>
             <!-- Acciones del formulario -->
             <div class="form-actions">
               <a href="reservas.html" class="text-link">Volver a reservas</a>
 
-              <button class="btn" type="submit">
+              <button class="btn" type="submit" data-session-only hidden>
                 Continuar al pago
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M5 12h14M13 6l6 6-6 6" />

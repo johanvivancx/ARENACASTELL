@@ -23,7 +23,7 @@
     <!-- Estilos principales del sitio -->
     <link rel="stylesheet" href="assets/styles.css?v=fecha6-1" />
     <link rel="stylesheet" href="assets/home.css?v=20261112-session-nav" />
-    <link rel="stylesheet" href="assets/finales-promo.css?v=20261217-detalles" />
+    <link rel="stylesheet" href="assets/home-torneos.css?v=20261220" />
     <!-- Funciones principales del sitio -->
     <script src="assets/app.js?v=20261201-promocion" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsActivityLocation","name":"Arena Castell","url":"https://arenacastell.com/","image":"https://arenacastell.com/assets/cancha-real.jpeg","description":"Cancha sintética de fútbol 7 en Amaguaña, Quito.","telephone":["+593999901241","+593960153510"],"address":{"@type":"PostalAddress","addressLocality":"Amaguaña","addressRegion":"Pichincha","addressCountry":"EC"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"08:00","closes":"23:00"}}</script>
@@ -104,7 +104,6 @@
               <a class="home-october-cta" href="pages/informacion_reservas.html?tipo=HORA">RESERVA TU HORARIO <span aria-hidden="true">→</span></a>
               <p class="home-october-validity">Para partidos por hora del 1 al 31 de diciembre de 2026, según disponibilidad.</p>
             </div>
-            <script src="assets/promocion.js?v=20261220"></script>
             <div class="home-october-promo" data-october-promo hidden>
               <div class="home-october-topline"><span>OFERTA ESPECIAL</span><span>SOLO EN OCTUBRE</span></div>
               <p class="home-october-title">TU CANCHA, TU PARTIDO</p>
@@ -115,7 +114,8 @@
               <a class="home-october-cta" href="pages/informacion_reservas.html?tipo=HORA">RESERVA TU HORA POR $20 <span aria-hidden="true">→</span></a>
               <p class="home-october-validity">Válido del 1 al 31 de octubre de 2026, según disponibilidad. <strong data-promo-days></strong></p>
             </div>
-            <p class="home-hero-lead">Juega en nuestra cancha sintética iluminada, comparte con tu equipo y reserva el horario que mejor te quede.</p>
+            <a class="btn home-reserve" href="pages/informacion_reservas.html?tipo=HORA" data-sin-promo>Reservar la cancha</a>
+            <script src="assets/promocion.js?v=20261220"></script>
             <div class="home-quick-booking" aria-label="Consultar horarios disponibles">
               <span>¿Cuándo quieres jugar?</span>
               <a href="pages/informacion_reservas.html?tipo=HORA" data-reservation-day="today">Ver horas libres hoy <span aria-hidden="true">→</span></a>
@@ -128,21 +128,7 @@
               <li><strong>Parqueadero privado</strong><span>Y servicio de bar</span></li>
             </ul>
 
-            <!-- Acciones disponibles -->
-            <div class="actions">
-              <a class="btn" href="pages/reservas.html">
-                Reserva la cancha
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </a>
-              <a class="btn secondary" href="https://maps.app.goo.gl/mhUQ3bazMEFyMAtY8" target="_blank" rel="noopener noreferrer">
-                Cómo llegar
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </a>
-            </div>
+            <a class="home-route" href="https://maps.app.goo.gl/mhUQ3bazMEFyMAtY8" target="_blank" rel="noopener noreferrer">Cómo llegar a la cancha</a>
           </div>
 
           <figure class="hero-photo">
@@ -160,26 +146,32 @@
         </div>
       </section>
 
-      <section class="finales-promo-section container" aria-labelledby="home-league-title">
-        <div class="finales-promo league-feature"><div class="finales-promo-copy league-feature-copy">
-          <p class="league-feature-kicker"><span></span> PRÓXIMAMENTE · FÚTBOL 7</p>
-          <h2 id="home-league-title">League Castell</h2>
-          <p class="league-feature-intro">Tu equipo. Una nueva competencia. Un objetivo: llegar a lo más alto.</p>
-          <div class="league-feature-prize"><strong>$500</strong><span>PARA EL<br />CAMPEÓN</span></div>
-          <p class="league-feature-runner">Y <strong>$100 para el vicecampeón</strong></p>
-          <div class="league-feature-meta"><span>22 ENERO 2027 <small>Inicio del torneo</small></span><span>AMAGUAÑA <small>Arena Castell</small></span></div>
-          <p class="league-feature-amenities">Viernes y sábados en la tarde y noche · Entrada $1 · Vocalía $10 · Hasta 20 jugadores por equipo</p>
-          <p class="league-feature-amenities">Inscripciones durante estas semanas · Servicio de bar y parqueadero</p>
-          <a class="btn league-feature-cta" href="pages/torneos.html#league-castell">Conoce el torneo <span aria-hidden="true">→</span></a>
-        </div><a class="finales-promo-poster league-feature-poster" href="pages/torneos.html#league-castell"><img src="assets/league-castell-2027.webp" alt="League Castell: próximamente en enero de 2027, 500 dólares al campeón" width="760" height="1013" loading="lazy" decoding="async" /><span>DESCUBRE MÁS →</span></a></div>
-      </section>
-      <section class="finales-promo-section container" aria-labelledby="home-navidad-title">
-        <div class="finales-promo home-navidad-compact"><div class="finales-promo-copy">
-          <p class="eyebrow">ARENA CASTELL · TORNEO FINALIZADO</p><h2 id="home-navidad-title">Cuadrangular Navideño</h2>
-          <p class="finales-promo-lead">Se jugó del 11 al 19 de diciembre. Revisa los marcadores y las tablas de cada grupo.</p>
-          <a class="btn" href="pages/torneos.html#navidad-resultados">Ver resultados →</a>
-        </div></div>
-      </section>
+      <!-- Próximo torneo y torneos recientes, con los mismos colores de la página de torneos. -->
+      <div class="container home-torneos">
+        <section class="home-league" aria-labelledby="home-league-title">
+          <img class="home-league-bandera" src="assets/league-bandera.webp?v=2" alt="" width="1086" height="622" loading="lazy" decoding="async" />
+          <div>
+            <p class="home-torneo-estado">Próximo torneo, fútbol 7</p>
+            <h2 id="home-league-title">League Castell</h2>
+            <p class="home-league-premio"><strong>$500</strong> <span>al campeón<br />$100 al vicecampeón</span></p>
+            <p class="home-league-dato">Empieza el 22 de enero de 2027. Viernes y sábados, tarde y noche.</p>
+            <a class="btn" href="pages/torneos.html#league-castell">Conoce el torneo</a>
+          </div>
+        </section>
+        <section class="home-reciente home-navidad" aria-labelledby="home-navidad-title">
+          <p class="home-torneo-estado">Finalizado</p>
+          <h2 id="home-navidad-title">Cuadrangular Navideño</h2>
+          <p>Se jugó del 11 al 19 de diciembre.</p>
+          <a href="pages/torneos.html#navidad-resultados">Ver resultados y posiciones</a>
+        </section>
+        <section class="home-reciente home-mundial" aria-labelledby="home-cup-title">
+          <p class="home-torneo-estado">Finalizado</p>
+          <h2 id="home-cup-title">Mundial de Clubes 2026</h2>
+          <p>Chancletas ganó la Copa Oro.</p>
+          <a href="pages/torneos.html#mundial-finales">Ver campeones y finales</a>
+        </section>
+      </div>
+
       <section class="home-amenities" aria-labelledby="home-amenities-title">
         <div class="container">
           <div class="home-section-heading"><p class="eyebrow">TODO PARA TU PARTIDO</p><h2 id="home-amenities-title">Llega, juega y disfruta.</h2></div>
@@ -192,23 +184,11 @@
         </div>
       </section>
 
-      <!-- Torneo y escuela reciben el mismo espacio en el inicio. -->
-      <section class="home-programs" aria-label="Torneo y escuela de fútbol">
+      <section class="home-programs" aria-label="Escuela de fútbol">
         <div class="container home-programs-grid">
-          <article class="home-feature" aria-labelledby="home-cup-title">
-            <figure class="home-feature-photo">
-              <img src="assets/torneo-en-juego.jpeg" alt="Partido del torneo en Arena Castell" width="960" height="1280" loading="lazy" decoding="async" />
-            </figure>
-            <div class="home-feature-copy">
-              <p class="eyebrow">TORNEOS</p>
-              <h2 id="home-cup-title">Copa Castell</h2>
-              <p>El Mundial de Clubes 2026 ya tiene campeones. Revisa las finales, las tablas y los goleadores.</p>
-              <a class="home-feature-link" href="pages/torneos.html#mundial-finales">Ver campeones y finales <span aria-hidden="true">→</span></a>
-            </div>
-          </article>
           <article class="home-feature" aria-labelledby="home-school-title">
             <figure class="home-feature-photo">
-              <img src="assets/familia-chaca.jpg" alt="Jugadores y entrenador de Súper Chaca en una premiación" width="2048" height="1536" loading="lazy" decoding="async" />
+              <img src="assets/familia-chaca.webp" alt="Jugadores y entrenador de Súper Chaca en una premiación" width="1120" height="840" loading="lazy" decoding="async" />
             </figure>
             <div class="home-feature-copy">
               <p class="eyebrow">ESCUELA DE FÚTBOL</p>
