@@ -35,6 +35,9 @@ const money = (value) =>
     Number(value || 0),
   );
 
+// En los precios anunciados se omiten los centavos cuando son cero ($23, no $23,00)
+const priceLabel = (value) => (Number.isInteger(Number(value)) ? `$${Number(value)}` : money(value));
+
 // Mantiene la vista previa alineada con la tarifa que calcula el servidor.
 function hourlyPromoApplies(day, type = "HORA") {
   return type === "HORA" && Boolean(hourlyPromoFor(day));
@@ -2232,11 +2235,13 @@ async function initialize() {
   $$("[data-price]").forEach((el) => {
     const value = el.dataset.price === "tarifa_hora" && hourlyPromoApplies(catalog.hoy)
       ? hourlyPromoFor(catalog.hoy).tarifa_hora : catalog.canchas[0]?.[el.dataset.price];
-    if (value) el.innerHTML = `${esc(money(value))}<small> / hora</small>`;
+    const usual = catalog.canchas[0]?.[el.dataset.price];
+    const before = value && Number(value) < Number(usual) ? `<s class="precio-habitual">${esc(priceLabel(usual))}</s> ` : "";
+    if (value) el.innerHTML = `${before}${esc(priceLabel(value))} <small>/ hora</small>`;
   });
   if ($("#birthday-package-total") && catalog.canchas[0])
     $("#birthday-package-total").textContent =
-      `${money(Number(catalog.canchas[0].tarifa_cumpleanos) * 3)} por las 3 horas`;
+      `${priceLabel(Number(catalog.canchas[0].tarifa_cumpleanos) * 3)} por las 3 horas`;
   try {
     if (page === "reserva-form") await initReservation();
     if (page === "torneos" || page === "torneo-form") initTournaments();
