@@ -295,13 +295,13 @@ body[data-page="torneos"] .pasochoa-photo, body[data-page="torneos"] .pasochoa-p
   .copa-format-posters { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* League Castell Femenino: azul noche y dorado, igual que su afiche */
-.league-fem { --acento: #e3c98f; --suave: #b9b2a2; --linea: #3a3a4a; --borde: #3b3550; background: linear-gradient(150deg, #1b1f45 0%, #10132b 55%, #090a14 100%); }
+/* Torneo femenino: vino y dorado, igual que su afiche */
+.league-fem { --acento: #e3c98f; --suave: #c4b2b8; --linea: #4a2b3a; --borde: #5a2b44; background: linear-gradient(150deg, #4a1832 0%, #2a0f1f 55%, #12080e 100%); }
 .league-fem .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 380px); gap: clamp(28px, 4vw, 60px); align-items: center; }
 .league-fem h2 { max-width: none; font-family: "Bodoni Moda", Georgia, serif; font-stretch: normal; font-weight: 600; letter-spacing: -.01em; font-size: clamp(42px, 5.6vw, 80px); line-height: 1; }
 .league-fem h2 span { display: block; margin-top: 6px; background: linear-gradient(180deg, #f6e3b0, #c9a45c); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .league-fem-aviso { margin-top: 28px; color: #e3c98f; font-size: 14px; font-weight: 650; letter-spacing: .22em; text-transform: uppercase; }
-.league-fem .league-accion .btn { background: #e3c98f; border-color: #e3c98f; color: #15173a; }
+.league-fem .league-accion .btn { background: #e3c98f; border-color: #e3c98f; color: #2a0f1f; }
 .league-fem .datos { margin-top: clamp(32px, 4vw, 52px); }
 .league-fem-afiche { display: block; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
 .league-fem-afiche img { display: block; width: 100%; height: auto; }
