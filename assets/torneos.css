@@ -310,3 +310,7 @@ body[data-page="torneos"] .pasochoa-photo, body[data-page="torneos"] .pasochoa-p
   .league-fem-afiche { order: -1; width: min(78%, 300px); margin-inline: auto; }
   .league-fem h2 { font-size: clamp(38px, 11vw, 60px); }
 }
+
+.league .league-aviso { margin-top: 26px; color: #c9d6e2; font-size: 14px; font-weight: 650; letter-spacing: .22em; text-transform: uppercase; }
+.league-aviso + .league-accion { margin-top: 18px; }
+.league-fem-aviso + .league-accion { margin-top: 18px; }
