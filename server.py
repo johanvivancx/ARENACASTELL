@@ -430,6 +430,8 @@ class Handler(SimpleHTTPRequestHandler):
             return copa_caja.vista_previa_limpieza_vocalias(conn, uid)
         if path == "/api/admin/copa-caja/vocalias/reset" and method == "POST":
             return copa_caja.limpiar_historial_vocalias(conn, uid, data, self.client_ip())
+        if path == "/api/admin/vocalias-inicio" and method == "GET":
+            return copa_caja.resumen_vocalias_inicio(conn, uid)
         if path == "/api/admin/copa-caja/reset-preview" and method == "GET":
             return copa_caja.vista_previa_vaciar_cajas(conn, uid)
         if path == "/api/admin/copa-caja/reset" and method == "POST":

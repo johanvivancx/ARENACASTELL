@@ -2331,11 +2331,42 @@ Esto no se puede deshacer. ¿Continuar?`)) return;
 $("#admin-team-search")?.addEventListener("input", renderTournamentTeams);
 
 // Carga reportes administrativos
+// Inicio del panel: estado de las vocalías de los partidos recientes
+async function renderHomeVocalias() {
+  const host = $("#home-vocalias");
+  if (!host) return;
+  let data;
+  try { data = await api("/admin/vocalias-inicio"); }
+  catch { host.innerHTML = ""; return; }
+  if (!data.hay_partidos) {
+    host.innerHTML = `<div class="home-voc home-voc-vacio"><h3>Vocalías de los partidos</h3><p>Cuando programes partidos, aquí verás qué equipos deben su vocalía y a cuáles ya les cobraste.</p></div>`;
+    return;
+  }
+  const tiles = [["Equipos por cobrar", data.equipos_por_cobrar], ["Pendiente", money(data.total_pendiente)], ["Vocalías cobradas", data.equipos_cobrados]]
+    .map(([label, value]) => `<div><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`).join("");
+  const MAX = 6;
+  const visibles = data.pendientes.slice(0, MAX);
+  const resto = data.pendientes.length - visibles.length;
+  const lista = data.pendientes.length
+    ? visibles.map((p) => `<article class="home-voc-partido">
+        <p class="home-voc-fecha">${esc(dates(p.fecha))} · ${esc(p.tournament)}</p>
+        <div class="home-voc-equipos">${p.equipos.map((t) => `<span class="home-voc-equipo ${t.pendiente > 0 ? "debe" : "ok"}">${esc(t.equipo)}${t.pendiente > 0 ? ` · debe ${esc(money(t.pendiente))}` : " · pagó"}</span>`).join("")}</div>
+      </article>`).join("") + (resto > 0 ? `<p class="home-voc-mas">y ${resto} ${resto === 1 ? "partido más" : "partidos más"} con vocalías pendientes.</p>` : "")
+    : `<p class="home-voc-listo">Todas las vocalías de los partidos recientes están cobradas.</p>`;
+  host.innerHTML = `<div class="home-voc">
+    <div class="home-voc-head"><h3>Vocalías de los partidos</h3><button type="button" class="text-link" id="home-voc-ir">Ir a vocalías →</button></div>
+    <div class="home-voc-tiles">${tiles}</div>
+    ${lista}
+  </div>`;
+  $("#home-voc-ir", host)?.addEventListener("click", () => $("#admin-sidebar [data-admin-target='admin-copa-caja']")?.click());
+}
+
 async function loadReports(filters = {}) {
   needUser();
   reportData = await api(`/admin/reports?${new URLSearchParams(filters)}`);
   $("#admin-content").hidden = false;
   renderTournamentTeams();
+  renderHomeVocalias();
   const finance = reportData.finanzas;
   const manualPaid = reportData.reservas_manuales_cobradas || {};
   $("#manual-payment-stats").innerHTML = [

@@ -192,3 +192,24 @@ body[data-page="admin"] .breadcrumb { margin-bottom: 14px; }
   .security-control { display: grid; }
   .security-badge { justify-self: start; }
 }
+
+/* Inicio del panel: vocalías de los partidos */
+.home-vocalias:empty { display: none; }
+.home-voc { margin-top: 20px; padding: clamp(18px, 2.4vw, 26px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.home-voc-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+.home-voc-head h3 { margin: 0; font-size: 19px; }
+#home-voc-ir { padding: 6px 0; color: #e6cc91; font-size: 14px; font-weight: 600; background: none; border: 0; cursor: pointer; }
+.home-voc-vacio p { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.home-voc-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 6px; }
+.home-voc-tiles div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #1b1e1f; }
+.home-voc-tiles strong { display: block; font-size: 26px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.home-voc-tiles span { color: var(--muted); font-size: 12px; }
+.home-voc-partido { padding: 14px 0; border-top: 1px solid var(--line); }
+.home-voc-fecha { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+.home-voc-equipos { display: flex; flex-wrap: wrap; gap: 8px; }
+.home-voc-equipo { padding: 6px 12px; border-radius: 999px; font-size: 14px; }
+.home-voc-equipo.debe { border: 1px solid #8f5a61; background: #2c2023; color: #f0c7cc; }
+.home-voc-equipo.ok { border: 1px solid #4f6a58; background: #1b2620; color: #bfe6cf; }
+.home-voc-listo { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: #bfe6cf; font-size: 14px; }
+@media (max-width: 560px) { .home-voc-tiles { grid-template-columns: 1fr; } }
+.home-voc-mas { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }

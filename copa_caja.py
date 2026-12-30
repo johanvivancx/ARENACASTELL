@@ -566,3 +566,44 @@ def vaciar_cajas_copa(conn, admin_uid, data, ip_address=""):
         "message": (f"Las cajas de la Copa quedaron en cero: se borraron {movimientos} movimientos, "
                     f"{deudas} deudas y {abonos} abonos del bar. Resultados, goleadores e inscripciones no se tocaron."),
     }
+
+
+def resumen_vocalias_inicio(conn, admin_uid):
+    """Para el inicio del panel: vocalías de los partidos recientes y próximos."""
+    exigir_administrador(conn, admin_uid)
+    hoy = datetime.now(TZ).date()
+    desde = hoy - timedelta(days=30)
+    rows = _movimientos(conn)
+    fixtures = _partidos_caja(conn)
+    payments = {}
+    for row in rows:
+        if not row["anulado_en"] and row["tipo"] == "INGRESO" and row["cuenta"] == "VOCALIAS":
+            key = (row["fixture_id"], row["equipo"])
+            payments[key] = payments.get(key, CERO) + row["monto"]
+    partidos = []
+    for fixture in fixtures.values():
+        try:
+            dia = date.fromisoformat(fixture["date"])
+        except (ValueError, TypeError):
+            continue
+        if dia < desde:
+            continue
+        equipos = []
+        for team in (fixture["home"], fixture["away"]):
+            paid = payments.get((fixture["id"], team), CERO)
+            equipos.append({"equipo": team, "pagado": paid,
+                            "pendiente": max(CERO, ESPERADO_VOCALIA - paid)})
+        partidos.append({"id": fixture["id"], "fecha": fixture["date"],
+                         "home": fixture["home"], "away": fixture["away"],
+                         "tournament": fixture.get("tournament", "Copa Castell"),
+                         "equipos": equipos,
+                         "pendiente": sum((t["pendiente"] for t in equipos), CERO)})
+    partidos.sort(key=lambda p: p["fecha"], reverse=True)
+    pendientes = [p for p in partidos if p["pendiente"] > 0]
+    return {
+        "hay_partidos": bool(partidos),
+        "pendientes": pendientes,
+        "total_pendiente": sum((p["pendiente"] for p in partidos), CERO),
+        "equipos_por_cobrar": sum(1 for p in partidos for t in p["equipos"] if t["pendiente"] > 0),
+        "equipos_cobrados": sum(1 for p in partidos for t in p["equipos"] if t["pendiente"] <= 0),
+    }
