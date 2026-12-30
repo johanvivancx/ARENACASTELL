@@ -6,11 +6,10 @@ import re
 from models import ErrorValidacion, Usuario, texto
 from services import HTTPError, TZ, es_propietario_administracion, exigir_administrador, fecha, limitar_acceso, numero
 from copa import partidos
-from navidad_partidos import partidos_navidad
 
 
 def _partidos_caja(conn):
-    return {**partidos(conn), **partidos_navidad()}
+    return partidos(conn)
 
 CUENTAS = ("DISPONIBLE", "BAR", "ENTRADAS", "VOCALIAS")
 CERO = Decimal("0.00")

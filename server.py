@@ -20,13 +20,12 @@ import re
 import uuid
 import psycopg
 
-from db import conectar, preparar_control_financiero, preparar_resultados_copa, preparar_movimientos_copa, preparar_deudores_restaurante, preparar_escuela_manual, preparar_actividad_administrativa, preparar_cuadrangular_navideno, preparar_league_femenino, preparar_imagenes_equipos, preparar_listas_torneos, retirar_administrador_comprometido, activar_nuevo_administrador, ROOT
+from db import conectar, preparar_control_financiero, preparar_resultados_copa, preparar_movimientos_copa, preparar_deudores_restaurante, preparar_escuela_manual, preparar_actividad_administrativa, preparar_league_femenino, preparar_imagenes_equipos, preparar_listas_torneos, retirar_administrador_comprometido, activar_nuevo_administrador, ROOT
 from models import ErrorValidacion
 import services as s
 import copa
 import copa_caja
 import copa_inscripciones
-import navidad
 import restaurante_deudores
 import escuela_admin
 import correos
@@ -297,8 +296,6 @@ class Handler(SimpleHTTPRequestHandler):
                         result = copa.foto_jugador_del_partido(conn, match[1])
                     elif path == "/api/copa-castell" and self.command == "GET":
                         result = copa.estado_publico(conn)
-                    elif path == "/api/cuadrangular-navideno" and self.command == "GET":
-                        result = navidad.estado(conn)
                     else:
                         uid = s.exigir_usuario(session)
                         result = self.private_route(conn, uid, path, data, params, session["token_hash"])
@@ -460,8 +457,6 @@ class Handler(SimpleHTTPRequestHandler):
             return restaurante_deudores.registrar_abono(conn, uid, data)
         if path == "/api/admin/copa-results" and method == "POST":
             return copa.guardar_resultado(conn, uid, data)
-        if path == "/api/admin/navidad-results" and method == "POST":
-            return navidad.guardar(conn, uid, data)
         if path == "/api/admin/copa-mvp" and method == "POST":
             return copa.guardar_jugador_del_partido(conn, uid, data)
         if path == "/api/admin/expenses" and method == "POST":
@@ -528,7 +523,6 @@ def main():
     preparar_deudores_restaurante()
     preparar_escuela_manual()
     preparar_actividad_administrativa()
-    preparar_cuadrangular_navideno()
     preparar_league_femenino()
     preparar_listas_torneos()
     preparar_imagenes_equipos()

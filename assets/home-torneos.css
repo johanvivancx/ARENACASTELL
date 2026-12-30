@@ -41,3 +41,9 @@ body[data-page="home"] .home-programs .home-feature-photo::after { content: none
   body[data-page="home"] .home-feature { grid-template-columns: minmax(0, 1fr); }
   body[data-page="home"] .home-programs .home-feature-photo { height: 235px; }
 }
+
+/* Segundo torneo próximo: League Castell Femenino */
+.home-league-femenino { border-color: #57303f; background: linear-gradient(150deg, #57193a 0%, #2e1022 52%, #160910 100%); color: #d6c3ca; }
+body[data-page="home"] .home-torneos .home-league-femenino h2 { color: #fbf3f6; font-family: "Bodoni Moda", Georgia, serif; font-stretch: 100%; font-weight: 600; letter-spacing: -.02em; }
+.home-league-femenino .home-league-premio strong { color: #e6cc91; }
+.home-league-femenino .home-league-premio span { color: #efdfe6; }
