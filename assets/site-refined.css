@@ -143,6 +143,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid #e9ece9; outline-offs
 .admin-team-owner a, .admin-team-owner strong { overflow-wrap: anywhere; }
 .admin-player-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 .admin-player-row { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px; align-items: center; padding: 11px; border: 1px solid #3e4547; border-radius: 7px; background: #141718; }
+.admin-player-row.con-foto { grid-template-columns: 48px 54px minmax(0, 1fr); }
+.admin-player-photo { width: 48px; height: 60px; border-radius: 6px; object-fit: cover; }
+.admin-team-logo { width: 96px; height: 96px; margin-top: 18px; object-fit: contain; }
 .admin-player-row > div { display: grid; gap: 3px; min-width: 0; }
 .admin-player-row strong, .admin-player-row small { overflow-wrap: anywhere; }
 .admin-player-row small { color: #b5bcba; }

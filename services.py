@@ -11,6 +11,7 @@ import re
 import secrets
 import uuid
 
+import equipo_imagenes
 from models import (
     Administrador,
     Cliente,
@@ -450,6 +451,7 @@ def eliminar_equipo_prueba(conn, admin_uid, team_id, data):
             "Este equipo tiene un cobro relacionado y no puede eliminarse como prueba. Conserva el historial y revisa el pago por separado."
         )
     conn.execute("DELETE FROM jugadores WHERE equipo_id=%s", (team["id"],))
+    conn.execute("DELETE FROM equipo_imagenes WHERE equipo_id=%s", (team["id"],))
     conn.execute("UPDATE equipos SET estado='CANCELADO' WHERE id=%s", (team["id"],))
     conn.execute("UPDATE ordenes SET estado='CANCELADA' WHERE id=%s", (team["orden_id"],))
     conn.execute(
@@ -970,7 +972,10 @@ def historial(conn, uid):
 # Protege equipos ajenos
 def equipo_usuario(conn, uid, team_id):
     team = conn.execute(
-        """SELECT e.*,t.nombre AS torneo,t.fecha_inicio,t.max_jugadores FROM equipos e JOIN ordenes o ON o.id=e.orden_id
+        """SELECT e.*,t.nombre AS torneo,t.fecha_inicio,t.max_jugadores,u.nombre AS responsable,
+              u.telefono AS responsable_telefono,u.email AS responsable_email,
+              (SELECT i.id FROM equipo_imagenes i WHERE i.equipo_id=e.id AND i.jugador_id IS NULL) AS logo_id
+       FROM equipos e JOIN ordenes o ON o.id=e.orden_id JOIN usuarios u ON u.id=o.usuario_id
        JOIN torneos t ON t.id=e.torneo_id WHERE e.id=%s AND o.usuario_id=%s""",
         (numero(team_id, "Equipo"), uid),
     ).fetchone()
@@ -983,10 +988,39 @@ def equipo_usuario(conn, uid, team_id):
 def lista_equipo(conn, uid, team_id):
     team = equipo_usuario(conn, uid, team_id)
     team["jugadores"] = conn.execute(
-        "SELECT id,nombre,cedula,numero_camiseta,posicion FROM jugadores WHERE equipo_id=%s ORDER BY posicion",
+        """SELECT j.id,j.nombre,j.cedula,j.numero_camiseta,j.posicion,i.id AS foto_id
+           FROM jugadores j LEFT JOIN equipo_imagenes i ON i.jugador_id=j.id
+           WHERE j.equipo_id=%s ORDER BY j.posicion""",
         (team["id"],),
     ).fetchall()
     return team
+
+
+class ImagenPrivada(bytes):
+    """Imagen que solo puede ver quien maneja el equipo o la administración."""
+
+
+# Entrega el logo o la foto después de comprobar el permiso
+def imagen_equipo(conn, uid, team_id, image_id):
+    row = conn.execute(
+        """SELECT i.imagen FROM equipo_imagenes i JOIN equipos e ON e.id=i.equipo_id
+           JOIN ordenes o ON o.id=e.orden_id
+           WHERE i.id=%s AND e.id=%s AND (o.usuario_id=%s OR EXISTS(
+             SELECT 1 FROM usuarios u WHERE u.id=%s AND u.rol='ADMIN'))""",
+        (numero(image_id, "Imagen"), numero(team_id, "Equipo"), uid, uid),
+    ).fetchone()
+    if not row:
+        raise HTTPError(404, "Imagen no encontrada.")
+    return ImagenPrivada(row["imagen"])
+
+
+# Cambia o quita el logo del equipo
+def guardar_logo(conn, uid, team_id, data):
+    team = equipo_usuario(conn, uid, team_id)
+    if team["estado"] != "CONFIRMADO":
+        raise ErrorValidacion("Primero completa la inscripción del equipo.")
+    equipo_imagenes.guardar(conn, team["id"], data.get("imagen"))
+    return {"message": "Logo actualizado." if data.get("imagen") else "Logo retirado."}
 
 
 # Revisa los datos de un jugador antes de guardarlo o corregirlo
@@ -1015,10 +1049,12 @@ def _datos_jugador(conn, team, data, jugador_id=0):
 def agregar_jugador(conn, uid, team_id, data):
     team = equipo_usuario(conn, uid, team_id)
     name, cedula, shirt = _datos_jugador(conn, team, data)
-    conn.execute(
-        "INSERT INTO jugadores(equipo_id,nombre,cedula,numero_camiseta) VALUES(%s,%s,%s,%s)",
+    player = conn.execute(
+        "INSERT INTO jugadores(equipo_id,nombre,cedula,numero_camiseta) VALUES(%s,%s,%s,%s) RETURNING id",
         (team["id"], name, cedula, shirt),
-    )
+    ).fetchone()
+    if data.get("foto"):
+        equipo_imagenes.guardar(conn, team["id"], data["foto"], player["id"])
     return {"message": "Jugador registrado."}
 
 
@@ -1033,6 +1069,8 @@ def editar_jugador(conn, uid, team_id, data):
         (name, cedula, shirt, player_id, team["id"]),
     ).fetchone():
         raise HTTPError(404, "No encontramos a esa persona en tu equipo.")
+    if "foto" in data:  # ausente = conserva la actual; vacía = la quita
+        equipo_imagenes.guardar(conn, team["id"], data["foto"], player_id)
     return {"message": "Datos corregidos."}
 
 
@@ -1360,6 +1398,7 @@ def reportes(conn, uid, data):
         "equipos_torneo": conn.execute(
             """SELECT e.id,e.nombre,e.estado,t.nombre AS torneo,t.fecha_inicio,t.max_jugadores,
                 o.creado_en,u.nombre AS representante,u.email,u.telefono,
+                (SELECT i.id FROM equipo_imagenes i WHERE i.equipo_id=e.id AND i.jugador_id IS NULL) AS logo_id,
                 count(j.id)::integer AS jugadores_registrados
                 FROM equipos e
                 JOIN torneos t ON t.id=e.torneo_id
@@ -1372,8 +1411,9 @@ def reportes(conn, uid, data):
                 ORDER BY o.creado_en DESC,e.id DESC"""
         ).fetchall(),
         "jugadores_torneo": conn.execute(
-            """SELECT j.id,j.equipo_id,j.nombre,j.cedula,j.numero_camiseta,j.posicion
+            """SELECT j.id,j.equipo_id,j.nombre,j.cedula,j.numero_camiseta,j.posicion,i.id AS foto_id
                 FROM jugadores j JOIN equipos e ON e.id=j.equipo_id
+                LEFT JOIN equipo_imagenes i ON i.jugador_id=j.id
                 WHERE e.estado<>'CANCELADO'
                 ORDER BY e.id DESC,j.posicion"""
         ).fetchall(),

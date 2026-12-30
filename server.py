@@ -20,7 +20,7 @@ import re
 import uuid
 import psycopg
 
-from db import conectar, preparar_control_financiero, preparar_resultados_copa, preparar_movimientos_copa, preparar_deudores_restaurante, preparar_escuela_manual, preparar_actividad_administrativa, preparar_cuadrangular_navideno, preparar_league_femenino, preparar_listas_torneos, retirar_administrador_comprometido, activar_nuevo_administrador, ROOT
+from db import conectar, preparar_control_financiero, preparar_resultados_copa, preparar_movimientos_copa, preparar_deudores_restaurante, preparar_escuela_manual, preparar_actividad_administrativa, preparar_cuadrangular_navideno, preparar_league_femenino, preparar_imagenes_equipos, preparar_listas_torneos, retirar_administrador_comprometido, activar_nuevo_administrador, ROOT
 from models import ErrorValidacion
 import services as s
 import copa
@@ -193,6 +193,15 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
+    def send_private_image(self, payload):
+        """Fotos y logos de equipos: solo se guardan en el navegador de quien tiene permiso."""
+        self.send_response(200)
+        self.send_header("Content-Type", "image/webp")
+        self.send_header("Cache-Control", "private, max-age=604800, immutable")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
     # Dirige las rutas API
     def api(self):
         cookie_out = None
@@ -207,7 +216,11 @@ class Handler(SimpleHTTPRequestHandler):
                     length = int(self.headers.get("Content-Length", "0"))
                 except ValueError:
                     raise s.HTTPError(400, "Solicitud inválida.") from None
-                limit = 8_000_000 if path == "/api/admin/copa-mvp" else 32768
+                limit = 32768
+                if path == "/api/admin/copa-mvp":
+                    limit = 8_000_000
+                elif re.fullmatch(r"/api/teams/\d+/(players|update|logo)", path):
+                    limit = 1_400_000
                 if not 1 <= length <= limit:
                     raise s.HTTPError(413, "El formulario es demasiado grande o está vacío.")
                 data = json.loads(self.rfile.read(length))
@@ -291,7 +304,9 @@ class Handler(SimpleHTTPRequestHandler):
                         result = self.private_route(conn, uid, path, data, params, session["token_hash"])
                         if self.command == "POST" and path.startswith("/api/admin/"):
                             s.registrar_actividad_admin(conn, uid, path, result)
-            if isinstance(result, bytes):
+            if isinstance(result, s.ImagenPrivada):
+                self.send_private_image(result)
+            elif isinstance(result, bytes):
                 self.send_jpeg(result)
             else:
                 self.send_json(200, result, cookie_out)
@@ -467,13 +482,18 @@ class Handler(SimpleHTTPRequestHandler):
                 return s.pagar(conn, uid, match[1], data)
             if not match[2] and method == "GET":
                 return s.detalle_orden(conn, uid, match[1])
-        if match := re.fullmatch(r"/api/teams/(\d+)(/players|/update|/remove)?", path):
+        if match := re.fullmatch(r"/api/teams/(\d+)/images/(\d+)", path):
+            if method == "GET":
+                return s.imagen_equipo(conn, uid, match[1], match[2])
+        if match := re.fullmatch(r"/api/teams/(\d+)(/players|/update|/remove|/logo)?", path):
             if not match[2] and method == "GET":
                 return s.lista_equipo(conn, uid, match[1])
             if match[2] == "/players" and method == "POST":
                 return s.agregar_jugador(conn, uid, match[1], data)
             if match[2] == "/update" and method == "POST":
                 return s.editar_jugador(conn, uid, match[1], data)
+            if match[2] == "/logo" and method == "POST":
+                return s.guardar_logo(conn, uid, match[1], data)
             if match[2] == "/remove" and method == "POST":
                 return s.retirar_jugador(conn, uid, match[1], data)
         if match := re.fullmatch(r"/api/school/(\d+)/renew", path):
@@ -505,6 +525,7 @@ def main():
     preparar_cuadrangular_navideno()
     preparar_league_femenino()
     preparar_listas_torneos()
+    preparar_imagenes_equipos()
     retirar_administrador_comprometido()
     activar_nuevo_administrador()
     httpd = ThreadingHTTPServer(direccion_escucha(), Handler)

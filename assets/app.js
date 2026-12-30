@@ -449,6 +449,7 @@ bindForm("#player-form", async (data) => {
     return {};
   }
   const editing = Boolean(data.jugador_id);
+  if (playerPhoto !== null) data.foto = playerPhoto.split(",")[1] || "";
   try {
     await api(`/teams/${teamData.id}/${editing ? "update" : "players"}`, data);
   } catch (failure) {
@@ -1034,6 +1035,55 @@ function nextMonth(day) {
 // Plantel del equipo: una camiseta por cupo
 let teamData = null;
 let playerWord = "jugador";
+let playerPhoto = null; // null = sin cambios, "" = quitar, "data:…" = foto nueva
+
+const teamImage = (teamId, imageId) => `/api/teams/${teamId}/images/${imageId}`;
+
+// Reduce la imagen en el propio teléfono: una foto de varios MB sale de unos 100 KB
+async function shrinkImage(file, maxWidth, maxHeight, crop) {
+  if (!file.type.startsWith("image/") || file.size > 40e6)
+    throw new Error("Elige una imagen JPG, PNG o WebP.");
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error("No pudimos abrir esa imagen. Prueba con otra en JPG o PNG.");
+  }
+  const canvas = document.createElement("canvas");
+  let { width, height } = bitmap;
+  let x = 0;
+  let y = 0;
+  if (crop) {
+    const ratio = maxWidth / maxHeight;
+    if (width / height > ratio) {
+      width = height * ratio;
+      x = (bitmap.width - width) / 2;
+    } else {
+      height = width / ratio;
+      y = (bitmap.height - height) * 0.35;
+    }
+  }
+  const scale = Math.min(1, maxWidth / width, maxHeight / height);
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const context = canvas.getContext("2d");
+  context.imageSmoothingQuality = "high";
+  context.drawImage(bitmap, x, y, width, height, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return crop ? canvas.toDataURL("image/jpeg", 0.85) : canvas.toDataURL("image/png");
+}
+
+const cameraIcon = '<svg class="icono-foto" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.4" /></svg>';
+
+// Muestra la foto elegida, la guardada o el espacio para agregarla
+function renderPlayerPhoto(player) {
+  const source = playerPhoto || (playerPhoto === null && player?.foto_id ? teamImage(teamData.id, player.foto_id) : "");
+  $("#player-photo").innerHTML = source
+    ? `<img src="${esc(source)}" alt="${player ? `Foto de ${esc(player.nombre)}` : "Foto elegida"}" />`
+    : `${cameraIcon}<span>Agregar foto</span>`;
+  $("#player-photo-label").textContent = source ? "Cambiar foto" : "Subir desde tu teléfono o computadora";
+  $("#player-photo-remove").hidden = !source || $("#player-photo-file").disabled;
+}
 
 // Apellido que va en la espalda: el primero de los dos apellidos
 function shirtName(fullName) {
@@ -1110,6 +1160,9 @@ function selectPlayer(id, justSaved = "") {
   const locked = closed || (full && !player);
   form.reset();
   $("#jugador_id").value = player ? player.id : "";
+  playerPhoto = null;
+  $("#player-photo-file").disabled = locked;
+  renderPlayerPhoto(player);
   if (player) {
     $("#nombre").value = player.nombre;
     $("#cedula").value = player.cedula;
@@ -1144,7 +1197,9 @@ function selectPlayer(id, justSaved = "") {
     .slice()
     .sort((a, b) => a.numero_camiseta - b.numero_camiseta)
     .map((p) => `<li><button type="button" class="percha${p === player ? " activa" : ""}${p.cedula === justSaved ? " nueva" : ""}" data-player="${p.id}" aria-label="${capital} ${esc(p.nombre)}, dorsal ${p.numero_camiseta}. ${closed ? "Ver" : "Corregir"} datos">
-      ${shirt(p.numero_camiseta)}<strong>${esc(p.nombre)}</strong><small>${esc(p.cedula)}</small></button></li>`);
+      ${p.foto_id
+        ? `<span class="percha-foto"><img src="${teamImage(teamData.id, p.foto_id)}" alt="" loading="lazy" width="96" height="120" />${shirt(p.numero_camiseta)}</span>`
+        : shirt(p.numero_camiseta)}<strong>${esc(p.nombre)}</strong><small>${esc(p.cedula)}</small></button></li>`);
   const empty = teamData.max_jugadores - teamData.jugadores.length;
   for (let n = 0; n < empty; n++)
     slots.push(`<li class="percha percha-libre">${n === 0 && !locked ? `<button type="button" data-player="" aria-label="Agregar ${playerWord}">${shirt("+")}<strong>Agregar</strong></button>` : shirt("")}</li>`);
@@ -1171,8 +1226,20 @@ async function loadTeam() {
   $("#team-deadline").textContent = days > 0
     ? `El torneo empieza el ${dates(teamData.fecha_inicio)}. ${days === 1 ? "Hoy es el último día" : `Te quedan ${days} días`} para completar o corregir la lista.`
     : `El torneo empezó el ${dates(teamData.fecha_inicio)}. La lista ya está cerrada.`;
-  $("#camerino-ayuda").textContent = total && days > 0
-    ? "Toca una camiseta para corregir sus datos."
+  $("#team-manager").textContent = teamData.responsable;
+  $("#team-manager-phone").textContent = teamData.responsable_telefono;
+  $("#team-manager-email").textContent = teamData.responsable_email;
+  const open = days > 0 && teamData.estado === "CONFIRMADO";
+  $("#team-logo").innerHTML = teamData.logo_id
+    ? `<img src="${teamImage(teamData.id, teamData.logo_id)}" alt="Logo de ${esc(teamData.nombre)}" />`
+    : `${cameraIcon}<span>${teamData.estado === "CONFIRMADO" ? "Agregar logo" : "Sin logo"}</span>`;
+  $("#team-logo-file").disabled = teamData.estado !== "CONFIRMADO";
+  $("#team-logo-remove").hidden = !teamData.logo_id;
+  const missing = teamData.jugadores.filter((p) => !p.foto_id).length;
+  $("#camerino-ayuda").textContent = total && open
+    ? missing
+      ? `${missing === 1 ? "Falta 1 foto" : `Faltan ${missing} fotos`}. Toca a una ${women ? "jugadora" : "persona"} para agregarla o corregir sus datos.`
+      : `Toca a una ${women ? "jugadora" : "persona"} para corregir sus datos.`
     : total ? "" : `Aquí aparecerá cada ${playerWord} con su dorsal.`;
   $("#equipo-contenido").hidden = false;
   selectPlayer(null);
@@ -1183,7 +1250,59 @@ async function loadTeam() {
       event.target.value = event.target.value.replace(/\D/g, "");
     }),
   );
-  $("#player-form").addEventListener("input", () => {
+  const teamStatus = (text, type = "") => {
+    $("#team-status").textContent = text;
+    $("#team-status").dataset.tipo = type;
+  };
+  const saveLogo = async (image, done) => {
+    try {
+      await api(`/teams/${teamData.id}/logo`, { imagen: image });
+      const fresh = await api(`/teams/${teamData.id}`);
+      teamData.logo_id = fresh.logo_id;
+      $("#team-logo").innerHTML = fresh.logo_id
+        ? `<img src="${teamImage(teamData.id, fresh.logo_id)}" alt="Logo de ${esc(teamData.nombre)}" />`
+        : `${cameraIcon}<span>Agregar logo</span>`;
+      $("#team-logo-remove").hidden = !fresh.logo_id;
+      teamStatus(done, "good");
+    } catch (error) {
+      teamStatus(error.message, "error");
+    }
+  };
+  $("#team-logo-file").addEventListener("change", async (event) => {
+    const [file] = event.target.files;
+    event.target.value = "";
+    if (!file) return;
+    teamStatus("Subiendo el logo…");
+    try {
+      const image = await shrinkImage(file, 400, 400, false);
+      await saveLogo(image.split(",")[1], "Logo guardado.");
+    } catch (error) {
+      teamStatus(error.message, "error");
+    }
+  });
+  $("#team-logo-remove").addEventListener("click", () => saveLogo("", "Quitaste el logo."));
+  const currentPlayer = () => teamData.jugadores.find((p) => String(p.id) === $("#jugador_id").value);
+  $("#player-photo-file").addEventListener("change", async (event) => {
+    const [file] = event.target.files;
+    event.target.value = "";
+    if (!file) return;
+    try {
+      playerPhoto = await shrinkImage(file, 720, 900, true);
+      renderPlayerPhoto(currentPlayer());
+      playerStatus(currentPlayer() ? "Foto lista. Guarda los cambios para conservarla." : "Foto lista.");
+    } catch (error) {
+      playerStatus(error.message, "error");
+    }
+  });
+  $("#player-photo-remove").addEventListener("click", () => {
+    const player = currentPlayer();
+    playerPhoto = player?.foto_id ? "" : null;
+    renderPlayerPhoto(player);
+    playerStatus(player?.foto_id ? "Guarda los cambios para quitar la foto." : "");
+    $("#player-photo-file").focus();
+  });
+  $("#player-form").addEventListener("input", (event) => {
+    if (event.target.type === "file") return;
     playerStatus("");
     checkPlayer();
   });
@@ -2084,7 +2203,7 @@ function renderTournamentTeams() {
     ? visibleTeams.map((team) => {
       const roster = players.filter((player) => String(player.equipo_id) === String(team.id));
       const rosterMarkup = roster.length
-        ? `<div class="admin-player-list">${roster.map((player) => `<article class="admin-player-row"><span class="admin-shirt-badge">#${esc(player.numero_camiseta)}</span><div><strong>${esc(player.nombre)}</strong><small>Cédula ${esc(player.cedula)} · N.º de lista ${esc(player.posicion)}</small></div></article>`).join("")}</div>`
+        ? `<div class="admin-player-list">${roster.map((player) => `<article class="admin-player-row${player.foto_id ? " con-foto" : ""}">${player.foto_id ? `<img class="admin-player-photo" src="${teamImage(team.id, player.foto_id)}" alt="Foto de ${esc(player.nombre)}" loading="lazy" width="48" height="60" />` : ""}<span class="admin-shirt-badge">#${esc(player.numero_camiseta)}</span><div><strong>${esc(player.nombre)}</strong><small>Cédula ${esc(player.cedula)} · N.º de lista ${esc(player.posicion)}</small></div></article>`).join("")}</div>`
         : '<div class="empty-state"><p>Este equipo todavía no ha registrado jugadores.</p></div>';
       return `<details class="panel admin-team-card">
         <summary>
@@ -2092,6 +2211,7 @@ function renderTournamentTeams() {
           <span class="admin-team-summary-meta"><span class="status-pill status-${esc(team.estado.toLowerCase())}">${esc(stateLabels[team.estado] || team.estado)}</span><b>${esc(team.jugadores_registrados)} / ${esc(team.max_jugadores)}</b></span>
         </summary>
         <div class="admin-team-details">
+          ${team.logo_id ? `<img class="admin-team-logo" src="${teamImage(team.id, team.logo_id)}" alt="Logo de ${esc(team.nombre)}" loading="lazy" width="96" height="96" />` : ""}
           <div class="admin-team-owner">
             <div><small>Representante</small><strong>${esc(team.representante)}</strong></div>
             <div><small>Correo</small><a href="mailto:${esc(team.email)}">${esc(team.email)}</a></div>

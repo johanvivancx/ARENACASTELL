@@ -84,6 +84,12 @@ def preparar_league_femenino():
         conn.execute((ROOT / "sql/migrations/030_league_castell_femenino.sql").read_text(encoding="utf8"))
 
 
+def preparar_imagenes_equipos():
+    """Crea el espacio para el logo y las fotos privadas de cada equipo."""
+    with conectar() as conn:
+        conn.execute((ROOT / "sql/migrations/031_imagenes_equipos.sql").read_text(encoding="utf8"))
+
+
 def preparar_listas_torneos():
     """Añade números de camiseta y conserva intactas las listas existentes."""
     with conectar() as conn:

@@ -19,9 +19,9 @@
     <!-- Estilos principales del sitio -->
     <link rel="stylesheet" href="../assets/styles.css?v=movil-chaca-5" />
     <link rel="stylesheet" href="../assets/site-refined.css?v=20261229" />
-    <link rel="stylesheet" href="../assets/equipo.css?v=20261229" />
+    <link rel="stylesheet" href="../assets/equipo.css?v=20261229-fotos" />
     <!-- Funciones principales del sitio -->
-    <script src="../assets/app.js?v=20261229-plantel" defer></script>
+    <script src="../assets/app.js?v=20261229-fotos" defer></script>
   </head>
 
   <body data-page="team">
@@ -107,10 +107,24 @@
 
         <div id="equipo-contenido" hidden>
           <header class="equipo-cabecera">
+            <div class="equipo-logo">
+              <label class="logo-marco" for="team-logo-file">
+                <span id="team-logo"></span>
+                <span class="solo-lectores">Subir el logo del equipo</span>
+              </label>
+              <input class="archivo" type="file" id="team-logo-file" accept="image/jpeg,image/png,image/webp" />
+              <button class="equipo-quitar" type="button" id="team-logo-remove" hidden>Quitar logo</button>
+            </div>
             <div class="equipo-identidad">
               <p id="team-tournament"></p>
               <h1 id="team-title">Mi equipo</h1>
+              <dl class="equipo-responsable">
+                <div><dt>Responsable</dt><dd id="team-manager"></dd></div>
+                <div><dt>Celular</dt><dd id="team-manager-phone"></dd></div>
+                <div><dt>Correo</dt><dd id="team-manager-email"></dd></div>
+              </dl>
               <p class="equipo-plazo" id="team-deadline"></p>
+              <p class="equipo-aviso" id="team-status" role="status"></p>
             </div>
             <p class="equipo-conteo">
               <strong id="roster-count">0</strong>
@@ -121,7 +135,18 @@
           <div class="equipo-zona">
             <!-- Registro y corrección -->
             <form method="post" class="equipo-ficha" id="player-form" novalidate>
-              <div class="ficha-vista" id="shirt-preview" aria-hidden="true"></div>
+              <div class="ficha-vistas">
+                <div class="ficha-foto">
+                  <label class="foto-marco" for="player-photo-file">
+                    <span id="player-photo"></span>
+                    <span class="solo-lectores" id="player-photo-label">Agregar foto</span>
+                  </label>
+                  <input class="archivo" type="file" id="player-photo-file" accept="image/jpeg,image/png,image/webp" aria-describedby="foto-ayuda" />
+                  <button class="equipo-quitar" type="button" id="player-photo-remove" hidden>Quitar foto</button>
+                </div>
+                <div class="ficha-vista" id="shirt-preview" aria-hidden="true"></div>
+              </div>
+              <p class="ficha-nota" id="foto-ayuda">La foto se reduce sola, no importa cuánto pese. Solo la ven tú y la organización.</p>
 
               <div class="ficha-datos">
                 <h2 id="player-form-title">Nueva jugadora</h2>
