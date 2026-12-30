@@ -145,20 +145,20 @@ def test_http_archivos_privados_y_html(conn):
 def test_torneos_ordena_proximo_actual_y_anteriores():
     page=(STATIC/'pages/torneos.html').read_text(encoding='utf-8')
     orden=[page.index(f'id="{ancla}"') for ancla in
-           ('league-castell','cuadrangular-navideno','pasochoa-sexta','torneos-anteriores','mundial-campeones','pasochoa-cup')]
+           ('league-castell','league-castell-femenino','pasochoa-sexta','torneos-anteriores','mundial-campeones','pasochoa-cup')]
     assert orden==sorted(orden)
-    for ancla in ('navidad-partidos','navidad-posiciones','mundial-resultados','mundial-posiciones','mundial-goleadores'):
-        assert page.count(f'id="{ancla}"')==1
+    for ancla in ('cuadrangular-navideno','navidad-partidos','mundial-resultados','mundial-posiciones','mundial-mvp'):
+        assert page.count(f'id="{ancla}"')==0
 
 
 def test_mundial_de_clubes_se_muestra_como_terminado():
     page=(STATIC/'pages/torneos.html').read_text(encoding='utf-8')
-    script=(STATIC/'assets/copa-castell.js').read_text(encoding='utf-8')
     historial=page[page.index('id="mundial-campeones"'):page.index('id="pasochoa-cup"')]
     for campeon in ('Chancletas','Los Gatitos','Papas Chacas'):
         assert campeon in historial
     assert 'Por definir' not in historial and 'GRAN FINAL' not in historial
-    assert 'mundial-finales-lista' in page and 'mundial-finales-lista' in script
+    assert 'Top 3 de goleadores' in historial and 'Elvis Loachamin' in historial
+    assert 'mundial-resultados' not in page and 'mundial-mvp' not in page
 
 
 def test_league_castell_no_promete_inscripcion_en_el_sistema():
@@ -169,7 +169,7 @@ def test_league_castell_no_promete_inscripcion_en_el_sistema():
 
 def test_league_femenino_enlaza_la_inscripcion_web():
     page=(STATIC/'pages/torneos.html').read_text(encoding='utf-8')
-    femenino=page[page.index('id="league-castell-femenino"'):page.index('id="cuadrangular-navideno"')]
+    femenino=page[page.index('id="league-castell-femenino"'):page.index('id="pasochoa-sexta"')]
     assert 'id="league-fem-link"' in femenino and 'pagos_torneos.html' in femenino
     assert 'League Castell Femenino 2027' in (STATIC/'assets/app.js').read_text(encoding='utf-8')
 

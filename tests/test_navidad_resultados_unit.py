@@ -7,10 +7,10 @@ from services import HTTPError
 
 
 def test_programacion_html_coincide_con_ids_del_servidor():
+    # El Cuadrangular Navideño ya no se muestra en la web; el backend conserva sus partidos.
     html = (Path(__file__).resolve().parents[1] / 'pages' / 'torneos.html').read_text(encoding='utf8')
-    ids = re.findall(r'data-fixture-id="([^"]+)"', html)
-    assert len(ids) == len(set(ids)) == 12
-    assert set(ids) == set(navidad.partidos_navidad())
+    assert 'data-fixture-id' not in html
+    assert len(navidad.partidos_navidad()) == 12
 
 
 def test_tabla_solo_suma_finalizados_y_ordena_por_puntos():
