@@ -314,3 +314,5 @@ body[data-page="torneos"] .pasochoa-photo, body[data-page="torneos"] .pasochoa-p
 .league .league-aviso { margin-top: 26px; color: #c9d6e2; font-size: 14px; font-weight: 650; letter-spacing: .22em; text-transform: uppercase; }
 .league-aviso + .league-accion { margin-top: 18px; }
 .league-fem-aviso + .league-accion { margin-top: 18px; }
+.league .league-fem-aviso { margin-top: 26px; }
+.league-fem .panel-nota a { white-space: nowrap; }
