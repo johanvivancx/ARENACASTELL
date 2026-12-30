@@ -1023,27 +1023,6 @@ function orderRow(o) {
   </article>`;
 }
 
-// Alumno de la escuela con su mensualidad
-function studentCard(sc) {
-  const active = sc.estado_visible === "ACTIVA";
-  const month = (value) => bookingPart(`${value.slice(0, 7)}-15T12:00:00-05:00`, { month: "long", year: "numeric" });
-  const status = active
-    ? sc.mes_actual_pagado ? "Mes actual pagado" : "Mes actual pendiente"
-    : sc.estado_visible === "RETIRADO" ? "Retirado" : sc.estado_visible === "PENDIENTE" ? "Falta el pago inicial" : "";
-  return `<article class="alumno">
-    <div>
-      <h3>${esc(sc.alumno)}</h3>
-      <p>${esc(sc.categoria)}${sc.ultimo_periodo ? `. Último mes pagado: ${esc(month(sc.ultimo_periodo))}` : ""}</p>
-      ${status ? `<p class="alumno-estado" data-tipo="${active && sc.mes_actual_pagado ? "good" : ""}">${status}</p>` : ""}
-      ${sc.estado_visible === "RETIRADO" ? "<p>Sus pagos anteriores se conservan.</p>" : ""}
-    </div>
-    ${active ? `<form method="post" data-renew="${sc.id}">
-      <div class="field"><label for="period-${sc.id}">Mes a pagar</label><input id="period-${sc.id}" name="periodo" type="month" value="${catalog.hoy.slice(0, 7)}" min="${sc.fecha_inscripcion.slice(0, 7)}" max="${nextMonth(catalog.hoy)}" required></div>
-      <button type="submit" class="btn${sc.mes_actual_pagado ? " secondary" : ""}">Pagar ${esc(priceLabel(catalog.mensualidad || 30))}</button>
-    </form>` : ""}
-  </article>`;
-}
-
 // Muestra las secciones del filtro elegido
 function renderHistory(filter = "TODOS") {
   const kind = (o) => (o.tipo === "MENSUALIDAD" ? "ESCUELA" : o.tipo);
@@ -1076,7 +1055,6 @@ async function loadHistory() {
     next(a) !== next(b)
       ? next(a) ? -1 : 1
       : (new Date(a.reserva_inicio) - new Date(b.reserva_inicio)) * (next(a) ? 1 : -1));
-  const fees = paid.filter((o) => ["ESCUELA", "MENSUALIDAD"].includes(o.tipo));
   // Muestra las primeras filas y guarda el resto en un desplegable
   const rows = (items, label) =>
     items.slice(0, 4).map(orderRow).join("") +
@@ -1087,10 +1065,6 @@ async function loadHistory() {
   $("#booking-list").innerHTML = bookings.length
     ? rows(bookings, "Ver las demás reservas")
     : '<p class="actividad-vacio">Todavía no tienes reservas confirmadas.</p>';
-  $("#school-list").innerHTML = historyData.escuela.length
-    ? historyData.escuela.map(studentCard).join("") +
-      (fees.length ? `<details class="actividad-mas"><summary>Ver pagos de la escuela (${fees.length})</summary>${fees.map(orderRow).join("")}</details>` : "")
-    : `<p class="actividad-vacio">Todavía no tienes alumnos inscritos. La inscripción cuesta $65 e incluye el primer mes; después son ${esc(priceLabel(catalog.mensualidad || 30))} al mes.</p>`;
   renderHistory();
   $$("[data-filter]").forEach((button) =>
     button.addEventListener("click", () => {
@@ -1098,22 +1072,6 @@ async function loadHistory() {
         b.setAttribute("aria-pressed", String(b === button)),
       );
       renderHistory(button.dataset.filter);
-    }),
-  );
-  $$("[data-renew]").forEach((form) =>
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const button = $("button", form);
-      button.disabled = true;
-      try {
-        goPayment(
-          await api(`/school/${form.dataset.renew}/renew`, formData(form)),
-        );
-      } catch (error) {
-        showMessage(error.message);
-      } finally {
-        button.disabled = false;
-      }
     }),
   );
   const mails = historyData.correos.map(
@@ -1960,9 +1918,6 @@ function initAdminWorkspace() {
     "admin-copa-caja": {title: "Copa Castell · Movimientos", tabs: [["admin-copa-caja", "Movimientos"]]},
     "admin-reservas": {title: "Reservas", tabs: [["admin-reservas", "Reservas realizadas"], ["admin-cobros", "Pendientes por cobrar"], ["admin-ocupacion", "Ocupación"]]},
     "admin-finanzas": {title: "Ingresos y gastos", tabs: [["admin-finanzas", "Saldos y gastos"], ["admin-reportes", "Operaciones"], ["admin-pagos", "Auditoría de pagos"]]},
-    "admin-escuela": {title: "Súper Chaca", tabs: [["admin-escuela", "Mensualidades"]]},
-    "admin-restaurante": {title: "Restaurante Asadero BJ", tabs: [["admin-restaurante", "Deudores"]]},
-    "admin-seguridad": {title: "Ciberseguridad", tabs: [["admin-seguridad", "Estado de protección"]]},
     "admin-administradores": {title: "Agregar administrador", tabs: [["admin-administradores", "Nueva cuenta"]]},
     "admin-correos": {title: "Envío de correos", tabs: [["admin-correos", "Correos"]]},
     "admin-limpieza": {title: "Vaciar datos de prueba", tabs: [["admin-limpieza", "Limpieza"]]},
@@ -2002,7 +1957,6 @@ function initAdminWorkspace() {
       groupNav.append(button);
     });
     toolbar.scrollIntoView({behavior: "smooth", block: "start"});
-    if (id === "admin-seguridad") loadSecurityStatus().catch((error) => showMessage(error.message));
   };
   const showMenu = () => {
     markActive(null);
@@ -2713,10 +2667,8 @@ async function initialize() {
     if (page === "admin") {
       await loadReports();
       initAdminWorkspace();
-      initSecurityPanel();
       initAdminAccounts();
       initAdminReset();
-      await initSchoolAdmin();
       initManualReservation();
       initExpenses();
       try { await initNavidadResults(); }
@@ -2724,7 +2676,6 @@ async function initialize() {
       await initCopaResults();
       await initCopaMvp();
       await initCopaCaja();
-      await initRestaurante();
     }
   } catch (error) {
     showMessage(error.message);

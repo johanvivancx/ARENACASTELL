@@ -19,13 +19,11 @@
     <!-- Estilos principales del sitio -->
     <link rel="stylesheet" href="../assets/styles.css?v=20261026-restaurante-logo" />
     <link rel="stylesheet" href="../assets/site-refined.css?v=20261229-fotos" />
-    <link rel="stylesheet" href="../assets/super-chaca.css?v=20261011-retiro-alumnos" />
     <link rel="stylesheet" href="../assets/admin-sidebar.css?v=20261230-menu" />
     <!-- Funciones principales del sitio -->
     <script src="../assets/copa-inscripciones-admin.js?v=20261025-acuerdo-colombia" defer></script>
     <script src="../assets/copa-caja-admin.js?v=20261230-cajas" defer></script>
-    <script src="../assets/restaurante-admin.js?v=20261026-restaurante" defer></script>
-    <script src="../assets/app.js?v=20261230-menu" defer></script>
+    <script src="../assets/app.js?v=20261230-limpieza" defer></script>
   </head>
 
   <body data-page="admin">
@@ -99,7 +97,7 @@
 
         <h1>Panel de administración</h1>
         <p>
-          Gestiona la Copa Castell, las reservas, las cuentas y la escuela desde un solo lugar.
+          Gestiona la Copa Castell, las reservas y las cuentas desde un solo lugar.
         </p>
       </div>
 
@@ -158,27 +156,6 @@
               <span class="admin-nav-top"><span>04 / FINANZAS</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 16v-5m6 5V5m6 11V9M4 7l5-3 4 3 7-4" /></svg></span>
               <strong>Ingresos y gastos</strong>
               <small>Saldos, operaciones y auditoría de pagos</small>
-              <span class="admin-nav-arrow" aria-hidden="true">↗</span>
-            </button>
-            <p class="admin-side-group">ESCUELA</p>
-            <button type="button" data-admin-target="admin-escuela">
-              <span class="admin-nav-top"><span>05 / ESCUELA</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-5 9 5-9 5-9-5Zm4 2v5c3 2 7 2 10 0v-5m4-2v7" /></svg></span>
-              <strong>Súper Chaca</strong>
-              <small>Inscripciones y mensualidades</small>
-              <span class="admin-nav-arrow" aria-hidden="true">↗</span>
-            </button>
-            <p class="admin-side-group">RESTAURANTE</p>
-            <button type="button" data-admin-target="admin-restaurante">
-              <span class="admin-nav-top"><span>06 / DEUDORES</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4V7Zm0 4h16M8 4v3m8-3v3m-7 8h6" /></svg></span>
-              <strong>Asadero BJ</strong>
-              <small>Deudores, abonos y total pendiente</small>
-              <span class="admin-nav-arrow" aria-hidden="true">↗</span>
-            </button>
-            <p class="admin-side-group">SEGURIDAD</p>
-            <button type="button" data-admin-target="admin-seguridad">
-              <span class="admin-nav-top"><span>07 / SEGURIDAD</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 7.9 7.5 9.5 4.4-1.6 7.5-4.9 7.5-9.5V6L12 3Zm-3 9 2 2 4-5" /></svg></span>
-              <strong>Ciberseguridad</strong>
-              <small>Estado de las protecciones de la página</small>
               <span class="admin-nav-arrow" aria-hidden="true">↗</span>
             </button>
             <p class="admin-side-group">Sistema</p>
@@ -313,7 +290,7 @@
 
           <section class="admin-workspace-section" id="admin-copa-caja" aria-labelledby="copa-caja-title" hidden>
             <h2 id="copa-caja-title">Copa Castell · Movimientos</h2>
-            <p class="small-text muted">Control de la Copa separado por actividad. Las inscripciones y carnets de equipos tienen su propio registro; no se mezclan con bar, entradas, vocalías ni Súper Chaca.</p>
+            <p class="small-text muted">Control de la Copa separado por actividad. Las inscripciones y carnets de equipos tienen su propio registro; no se mezclan con bar, entradas ni vocalías.</p>
             <div class="field copa-week-picker"><label for="copa-week">Semana que quieres revisar</label><div class="copa-week-controls"><button class="btn secondary" type="button" data-copa-week-shift="-7">Anterior</button><input id="copa-week" type="date" /><button class="btn secondary" type="button" data-copa-week-shift="7">Siguiente</button><button class="btn secondary" id="copa-week-current" type="button">Esta semana</button></div><small>Elige cualquier día; se mostrará la semana de lunes a domingo.</small></div>
             <p id="copa-week-caption" class="small-text muted" role="status"></p>
             <p id="copa-caja-total" class="copa-total-line" role="status"></p>
@@ -535,7 +512,6 @@
                   <select id="expense-category" name="categoria" required>
                     <option value="RESERVAS">Dinero de reservas</option>
                     <option value="TORNEOS">Dinero de torneos</option>
-                    <option value="SUPER_CHACA">Dinero de Súper Chaca</option>
                   </select>
                 </div>
                 <div class="field">
@@ -700,162 +676,6 @@
           </form>
 
           <div id="payments-report"></div>
-          </section>
-
-          <section class="admin-workspace-section" id="admin-escuela" aria-labelledby="admin-escuela-title" hidden>
-            <div class="school-admin-hero">
-              <img src="../assets/chaca-amaguana-logo.jpeg" alt="Escudo de Chaca Amaguaña" width="1000" height="1000" loading="lazy" decoding="async" />
-              <div>
-                <p class="school-kicker">CHACA AMAGUAÑA / ADMINISTRACIÓN</p>
-                <h2 id="admin-escuela-title">Súper Chaca</h2>
-                <p>Alumnos, mensualidades y estado del mes en un solo lugar.</p>
-                <a href="super_chaca.html" class="school-admin-link">Ver página de la escuela <span aria-hidden="true">→</span></a>
-              </div>
-            </div>
-            <div class="school-admin-actions">
-              <button class="btn secondary" id="school-student-toggle" type="button" aria-controls="school-student-form" aria-expanded="false">Registrar alumno</button>
-              <button class="btn secondary" id="school-payment-toggle" type="button" aria-controls="school-payment-form" aria-expanded="false">Registrar pago</button>
-            </div>
-            <form id="school-student-form" class="panel school-admin-form" method="post" hidden>
-              <h3>Registrar alumno fuera de la web</h3>
-              <p class="small-text muted">La cédula es opcional. Puedes dejar la inscripción pendiente y registrar el cobro después.</p>
-              <div class="form-grid">
-                <div class="field"><label for="school-student-name">Nombres completos</label><input id="school-student-name" name="alumno" type="text" maxlength="100" required /></div>
-                <div class="field"><label for="school-student-category">Categoría</label><select id="school-student-category" name="categoria" required><option value="">Selecciona una categoría</option><option>Sub-6</option><option>Sub-8</option><option>Sub-10</option><option>Sub-12</option><option>Sub-14</option><option>Sub-16</option><option>Sub-18</option></select></div>
-                <div class="field"><label for="school-student-id">Cédula del alumno (opcional)</label><input id="school-student-id" name="cedula" type="text" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" data-cedula /></div>
-                <div class="field"><label for="school-student-phone">Teléfono del representante</label><input id="school-student-phone" name="telefono_representante" type="tel" inputmode="tel" pattern="\+?[0-9]{7,16}" maxlength="17" required /></div>
-                <div class="field"><label for="school-student-date">Fecha de ingreso</label><input id="school-student-date" name="fecha_ingreso" type="date" required /></div>
-                <div class="field"><label for="school-student-enrollment">¿Inscripción pagada?</label><select id="school-student-enrollment" name="inscripcion_pagada" required><option value="NO">Pendiente</option><option value="SI">Sí, pagó</option></select></div>
-                <div class="field" data-school-enrollment-payment hidden><label for="school-student-amount">Valor recibido por inscripción (USD)</label><input id="school-student-amount" name="monto_inscripcion" type="number" min="0.01" max="9999.99" step="0.01" inputmode="decimal" disabled /></div>
-                <div class="field" data-school-enrollment-payment hidden><label for="school-student-method">Forma de pago</label><select id="school-student-method" name="metodo_inscripcion" disabled><option value="">Selecciona una forma</option><option value="EFECTIVO">Efectivo</option><option value="TRANSFERENCIA">Transferencia</option></select></div>
-              </div>
-              <div class="form-actions"><button class="btn" type="submit">Guardar alumno</button></div>
-            </form>
-            <form id="school-payment-form" class="panel school-admin-form" method="post" hidden>
-              <h3>Registrar cobro de un alumno manual</h3>
-              <p class="small-text muted">Anota el valor realmente recibido. Los precios de inscripción y mensualidad en la web no cambian.</p>
-              <div class="form-grid">
-                <div class="field full"><label for="school-payment-student">Alumno</label><select id="school-payment-student" name="alumno_id" required><option value="">Selecciona un alumno</option></select></div>
-                <div class="field"><label for="school-payment-kind">Cobro de</label><select id="school-payment-kind" name="tipo" required><option value="INSCRIPCION">Inscripción</option><option value="MENSUALIDAD">Mensualidad</option></select></div>
-                <div class="field" id="school-payment-month-field" hidden><label for="school-payment-month">Mes de la mensualidad</label><input id="school-payment-month" name="periodo" type="month" disabled /></div>
-                <div class="field"><label for="school-payment-amount">Valor recibido (USD)</label><input id="school-payment-amount" name="monto" type="number" min="0.01" max="9999.99" step="0.01" inputmode="decimal" required /></div>
-                <div class="field"><label for="school-payment-method">Forma de pago</label><select id="school-payment-method" name="metodo" required><option value="">Selecciona una forma</option><option value="EFECTIVO">Efectivo</option><option value="TRANSFERENCIA">Transferencia</option></select></div>
-              </div>
-              <div class="form-actions"><button class="btn" type="submit">Guardar pago</button></div>
-            </form>
-            <details class="panel school-manage-panel" id="school-manage-panel">
-              <summary>Gestionar un alumno o corregir una prueba</summary>
-              <p class="small-text muted"><strong>Retirar:</strong> sale de la lista activa y conserva todos sus pagos. <strong>Anular prueba:</strong> solo la cuenta propietaria puede excluir los cobros de prueba de los totales; queda constancia de lo anulado.</p>
-              <div class="field"><label for="school-manage-student">Alumno</label><select id="school-manage-student"><option value="">Selecciona un alumno</option></select></div>
-              <p id="school-manage-status" class="small-text muted" role="status"></p>
-              <div id="school-manage-history"></div>
-              <div class="form-actions">
-                <button class="btn secondary" id="school-retire" type="button" hidden>Retirar alumno y conservar pagos</button>
-                <button class="btn secondary" id="school-restore" type="button" hidden>Reactivar alumno</button>
-                <button class="btn secondary" id="school-void-toggle" type="button" hidden>Anular registro de prueba</button>
-              </div>
-              <form id="school-void-test-form" method="post" hidden>
-                <p id="school-void-preview" class="small-text"></p>
-                <div class="form-grid">
-                  <div class="field"><label for="school-void-phrase">Escribe ANULAR PRUEBA</label><input id="school-void-phrase" name="confirmacion" type="text" autocomplete="off" required /></div>
-                  <div class="field"><label for="school-void-password">Tu contraseña de administrador</label><input id="school-void-password" name="password_actual" type="password" autocomplete="current-password" required /></div>
-                </div>
-                <div class="form-actions"><button class="btn" type="submit">Confirmar anulación de prueba</button></div>
-              </form>
-            </details>
-            <div class="school-admin-filters" aria-label="Filtros de alumnos">
-              <div class="field"><label for="school-filter-lifecycle">Estado del alumno</label><select id="school-filter-lifecycle"><option value="ACTIVOS">Activos</option><option value="RETIRADOS">Retirados</option><option value="PRUEBAS">Pruebas anuladas</option></select></div>
-              <div class="field"><label for="school-filter-month">Mes a consultar</label><input id="school-filter-month" type="month" /></div>
-              <div class="field"><label for="school-filter-status">Estado de mensualidad</label><select id="school-filter-status"><option value="TODOS">Todos</option><option value="PAGADO">Pagó</option><option value="PENDIENTE">Pendiente</option></select></div>
-              <div class="field"><label for="school-filter-category">Categoría</label><select id="school-filter-category"><option value="TODAS">Todas</option><option>Sub-6</option><option>Sub-8</option><option>Sub-10</option><option>Sub-12</option><option>Sub-14</option><option>Sub-16</option><option>Sub-18</option></select></div>
-              <div class="field"><label for="school-filter-name">Buscar alumno</label><input id="school-filter-name" type="search" placeholder="Nombre del alumno" /></div>
-            </div>
-            <div id="school-admin-stats" class="school-admin-stats" aria-label="Resumen de Súper Chaca"></div>
-            <div class="school-admin-list-heading">
-              <div><h3>Alumnos y mensualidades</h3><p class="small-text muted">Estado del mes seleccionado. Los pendientes aparecen primero.</p></div>
-            </div>
-            <div id="school-report"></div>
-          </section>
-
-          <section class="admin-workspace-section" id="admin-restaurante" aria-labelledby="admin-restaurante-title" hidden>
-            <div class="restaurant-hero">
-              <img src="../assets/asadero-bj-logo.jpg" alt="Logo de Asadero BJ, una tradición de sabor" width="1080" height="1080" loading="lazy" decoding="async" />
-              <div>
-                <p class="eyebrow">RESTAURANTE / CONTROL INTERNO</p>
-                <h2 id="admin-restaurante-title">Restaurante Asadero BJ · Deudores</h2>
-                <p>Registra únicamente las cuentas pendientes del restaurante y sus abonos.</p>
-              </div>
-            </div>
-            <div class="restaurant-summary" aria-label="Resumen de deudas del restaurante">
-              <article><span>Total deudas</span><strong id="restaurante-total-deudas">$0,00</strong></article>
-              <article><span>Abonado en efectivo</span><strong id="restaurante-total-efectivo">$0,00</strong></article>
-              <article><span>Abonado por transferencia</span><strong id="restaurante-total-transferencia">$0,00</strong></article>
-            </div>
-            <div class="restaurant-form-grid">
-              <details class="panel restaurant-form-card" open>
-                <summary>Registrar nueva deuda</summary>
-                <form id="restaurante-deuda-form" method="post">
-                  <p class="small-text muted">La deuda se suma al total pendiente, pero no cuenta como dinero recibido.</p>
-                  <div class="field"><label for="restaurante-deuda-fecha">Fecha</label><input id="restaurante-deuda-fecha" name="fecha" type="date" required /></div>
-                  <div class="field"><label for="restaurante-deuda-nombre">Nombre del deudor</label><input id="restaurante-deuda-nombre" name="nombre" type="text" list="restaurante-nombres" minlength="2" maxlength="120" autocomplete="off" required /><datalist id="restaurante-nombres"></datalist><p id="restaurante-deuda-aviso" class="small-text muted" role="status">Si la persona ya debe, usa el mismo nombre para reunir sus cuentas.</p></div>
-                  <div class="field"><label for="restaurante-deuda-monto">Cuánto debe (USD)</label><input id="restaurante-deuda-monto" name="monto" type="number" min="0.01" max="9999999.99" step="0.01" inputmode="decimal" required /></div>
-                  <div class="field"><label for="restaurante-deuda-concepto">Qué consumió o por qué debe</label><input id="restaurante-deuda-concepto" name="concepto" type="text" minlength="3" maxlength="180" required /></div>
-                  <div class="form-actions"><button class="btn" type="submit">Guardar deuda</button></div>
-                </form>
-              </details>
-              <details class="panel restaurant-form-card" open>
-                <summary>Registrar abono</summary>
-                <form id="restaurante-abono-form" method="post">
-                  <p class="small-text muted">Elige a la persona, cuánto pagó y si entregó efectivo o hizo transferencia.</p>
-                  <div class="field"><label for="restaurante-abono-fecha">Fecha del abono</label><input id="restaurante-abono-fecha" name="fecha" type="date" required /></div>
-                  <div class="field"><label for="restaurante-abono-nombre">Persona que paga</label><select id="restaurante-abono-nombre" name="nombre" required><option value="">Selecciona una persona</option></select><p id="restaurante-abono-aviso" class="small-text muted" role="status">Selecciona una persona para ver cuánto debe.</p></div>
-                  <div class="field"><label for="restaurante-abono-monto">Monto recibido (USD)</label><input id="restaurante-abono-monto" name="monto" type="number" min="0.01" step="0.01" inputmode="decimal" required /></div>
-                  <div class="field"><label for="restaurante-abono-metodo">Forma de pago</label><select id="restaurante-abono-metodo" name="metodo" required><option value="">Selecciona una forma</option><option value="EFECTIVO">Efectivo</option><option value="TRANSFERENCIA">Transferencia</option></select></div>
-                  <div class="form-actions"><button class="btn" type="submit">Guardar abono</button></div>
-                </form>
-              </details>
-            </div>
-            <div class="panel restaurant-debt-panel">
-              <div class="restaurant-list-heading">
-                <div><h3>Deudores</h3><p class="small-text muted">El total muestra solo lo que todavía falta cobrar.</p></div>
-                <div class="field"><label for="restaurante-buscar">Buscar persona</label><input id="restaurante-buscar" type="search" placeholder="Nombre del deudor" /></div>
-              </div>
-              <div id="restaurante-deudores" class="copa-ledger-scroll"></div>
-              <p id="restaurante-total-pie" class="restaurant-total-debt">TOTAL DEUDAS: $0,00</p>
-            </div>
-            <details class="panel restaurant-history" open>
-              <summary>Detalle de deudas y abonos</summary>
-              <h3>Deudas registradas</h3>
-              <div id="restaurante-deudas" class="copa-ledger-scroll"></div>
-              <h3>Abonos recibidos</h3>
-              <div id="restaurante-abonos" class="copa-ledger-scroll"></div>
-            </details>
-          </section>
-
-          <section class="admin-workspace-section security-panel" id="admin-seguridad" aria-labelledby="admin-seguridad-title" hidden>
-            <div class="security-heading">
-              <div>
-                <p class="eyebrow">ADMINISTRACIÓN / PROTECCIÓN</p>
-                <h2 id="admin-seguridad-title">Ciberseguridad</h2>
-                <p>Consulta manualmente los controles principales sin mostrar contraseñas, llaves ni datos de conexión.</p>
-              </div>
-              <button id="security-refresh" class="btn secondary" type="button">Revisar ahora</button>
-            </div>
-            <div class="security-summary" aria-label="Resumen de seguridad">
-              <article><span>Estado</span><strong id="security-overall">Pendiente de revisión</strong></article>
-              <article><span>Costo adicional</span><strong id="security-cost">$0,00</strong></article>
-              <article><span>Última revisión</span><strong id="security-date">—</strong></article>
-            </div>
-            <div id="security-status" class="security-status" role="status">Abre este apartado o pulsa “Revisar ahora”. No se realizan consultas automáticas.</div>
-            <div id="security-controls" class="security-controls" aria-live="polite"></div>
-            <details class="panel security-notes">
-              <summary>Qué protege este apartado y qué no hace</summary>
-              <ul>
-                <li>No muestra variables privadas, contraseñas, llaves ni la dirección de la base de datos.</li>
-                <li>No ejecuta escaneos externos, no consulta cada cierto tiempo y no crea servicios nuevos.</li>
-                <li>Es un resumen de controles del código; ninguna página puede garantizar riesgo cero.</li>
-              </ul>
-            </details>
           </section>
 
           <section class="admin-workspace-section" id="admin-ocupacion" aria-labelledby="admin-ocupacion-title" hidden>
