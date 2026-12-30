@@ -398,6 +398,50 @@ window.CopaCajaAdmin = async function ({$, $$, api, bindForm, esc, money, dates,
     });
   }
 
+  const cajasSection = $("#copa-cajas-limpieza", root);
+  if (cajasSection) cajasSection.hidden = !canResetVocalias;
+  if (canResetVocalias && cajasSection) {
+    let cajasPreview = null;
+    const cajasForm = $("#copa-cajas-reset-form", root);
+    const cajasText = $("#copa-cajas-preview-text", root);
+    $("#copa-cajas-preview", root).addEventListener("click", async () => {
+      cajasPreview = null;
+      cajasForm.hidden = true;
+      try {
+        cajasPreview = await api("/admin/copa-caja/reset-preview");
+        const totales = `${cajasPreview.movimientos} movimientos (disponible ${cajasPreview.disponible}, bar ${cajasPreview.bar}, entradas ${cajasPreview.entradas}, vocalías ${cajasPreview.vocalias}), ${cajasPreview.deudas_bar} deudas y ${cajasPreview.abonos_bar} abonos del bar`;
+        const nada = cajasPreview.movimientos + cajasPreview.deudas_bar + cajasPreview.abonos_bar === 0;
+        cajasText.textContent = nada
+          ? "Las cajas ya están vacías. No hay nada que borrar."
+          : `Se borrarán ${totales}. Resultados, goleadores e inscripciones se conservan.`;
+        cajasForm.hidden = nada;
+      } catch (error) { showMessage(error.message); }
+    });
+    cajasForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!cajasPreview) return;
+      const confirmation = $('[name="confirmacion"]', cajasForm).value;
+      if (confirmation !== "BORRAR CAJAS") {
+        showMessage("Escribe BORRAR CAJAS exactamente.");
+        return;
+      }
+      if (!confirm("Se vaciarán todas las cajas de la Copa y se borrarán las deudas del bar. Esto no se puede deshacer. ¿Continuar?")) return;
+      try {
+        const result = await api("/admin/copa-caja/reset", {
+          confirmacion: confirmation,
+          password: $('[name="password"]', cajasForm).value,
+          resumen: cajasPreview,
+        });
+        cajasForm.reset();
+        cajasForm.hidden = true;
+        cajasPreview = null;
+        cajasText.textContent = result.message;
+        await refresh();
+        showMessage(result.message, "success");
+      } catch (error) { showMessage(error.message); }
+    });
+  }
+
   $$('.copa-caja-form', root).forEach((form) => {
     const dateInput = $('[name="fecha"]', form);
     dateInput.value = today;

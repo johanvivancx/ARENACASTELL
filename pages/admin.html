@@ -23,9 +23,9 @@
     <link rel="stylesheet" href="../assets/admin-sidebar.css?v=20261026-security" />
     <!-- Funciones principales del sitio -->
     <script src="../assets/copa-inscripciones-admin.js?v=20261025-acuerdo-colombia" defer></script>
-    <script src="../assets/copa-caja-admin.js?v=20261211-navidad" defer></script>
+    <script src="../assets/copa-caja-admin.js?v=20261230-cajas" defer></script>
     <script src="../assets/restaurante-admin.js?v=20261026-restaurante" defer></script>
-    <script src="../assets/app.js?v=20261229-fotos" defer></script>
+    <script src="../assets/app.js?v=20261230-cajas" defer></script>
   </head>
 
   <body data-page="admin">
@@ -498,6 +498,18 @@
               <h3 id="copa-area-history-title">Movimientos de la semana</h3>
             </div>
             <div id="copa-caja-history" class="copa-ledger-scroll"></div>
+
+            <details id="copa-cajas-limpieza" class="panel admin-reset-card" hidden>
+              <summary>Vaciar todas las cajas para el siguiente torneo</summary>
+              <p class="small-text muted">Deja en cero el dinero disponible, el bar, las entradas y las vocalías, y borra las deudas y abonos del bar, incluidos los anulados. No toca los resultados, los goleadores ni las inscripciones de equipos. Esta acción no se puede deshacer.</p>
+              <button id="copa-cajas-preview" class="btn secondary" type="button">Revisar lo que se borrará</button>
+              <p id="copa-cajas-preview-text" class="small-text" role="status"></p>
+              <form id="copa-cajas-reset-form" method="post" hidden>
+                <div class="field"><label for="copa-cajas-reset-word">Escribe BORRAR CAJAS</label><input id="copa-cajas-reset-word" name="confirmacion" type="text" autocomplete="off" required /></div>
+                <div class="field"><label for="copa-cajas-reset-password">Tu contraseña de administrador</label><input id="copa-cajas-reset-password" name="password" type="password" autocomplete="current-password" required /></div>
+                <div class="form-actions"><button class="btn danger" type="submit">Vaciar todas las cajas</button></div>
+              </form>
+            </details>
           </section>
 
           <section class="admin-workspace-section" id="admin-finanzas" aria-labelledby="finance-title" hidden>

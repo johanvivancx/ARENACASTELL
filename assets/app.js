@@ -2343,13 +2343,32 @@ function renderTournamentTeams() {
       return;
     }
     button.disabled = true;
+    const endpoint = `/admin/tournament-teams/${button.dataset.deleteTestTeam}/delete-test`;
     try {
-      const result = await api(`/admin/tournament-teams/${button.dataset.deleteTestTeam}/delete-test`, {confirmacion: typed.trim()});
+      const result = await api(endpoint, {confirmacion: typed.trim()});
       await loadReports();
       showMessage(result.message, "success");
     } catch (error) {
       button.disabled = false;
-      showMessage(error.message, "error");
+      // Si el equipo tiene un pago de prueba, la cuenta propietaria puede forzar el borrado.
+      if (session.usuario?.puede_crear_admins && /cobro relacionado/i.test(error.message)) {
+        if (!confirm(`“${name}” tiene un pago registrado. Como fue una prueba, puedes borrarlo junto con ese pago.
+
+Esto no se puede deshacer. ¿Continuar?`)) return;
+        const password = prompt("Escribe tu contraseña de administrador para forzar el borrado:");
+        if (!password) return;
+        button.disabled = true;
+        try {
+          const result = await api(endpoint, {confirmacion: typed.trim(), forzar: true, password});
+          await loadReports();
+          showMessage(result.message, "success");
+        } catch (forceError) {
+          button.disabled = false;
+          showMessage(forceError.message, "error");
+        }
+      } else {
+        showMessage(error.message, "error");
+      }
     }
   }));
 }

@@ -447,9 +447,25 @@ def eliminar_equipo_prueba(conn, admin_uid, team_id, data):
     if str(data.get("confirmacion", "")).strip() != team["nombre"]:
         raise ErrorValidacion("Escribe el nombre exacto del equipo para confirmar la eliminación.")
     if Decimal(str(team["monto"])) != Decimal("0") or team["tiene_pago"]:
-        raise ErrorValidacion(
-            "Este equipo tiene un cobro relacionado y no puede eliminarse como prueba. Conserva el historial y revisa el pago por separado."
-        )
+        owner = conn.execute("SELECT * FROM usuarios WHERE id=%s", (admin_uid,)).fetchone()
+        if not (data.get("forzar") and es_propietario_administracion(owner)):
+            raise ErrorValidacion(
+                "Este equipo tiene un cobro relacionado y no puede eliminarse como prueba. "
+                "Si de verdad fue una prueba, la cuenta propietaria puede forzar el borrado junto con ese pago."
+            )
+        if not Usuario.desde_fila(owner).verificar_password(data.get("password", "")):
+            raise HTTPError(401, "La contraseña de administrador no coincide.")
+        conn.execute("DELETE FROM pagos WHERE orden_id=%s", (team["orden_id"],))
+        conn.execute("DELETE FROM equipo_imagenes WHERE equipo_id=%s", (team["id"],))
+        conn.execute("DELETE FROM jugadores WHERE equipo_id=%s", (team["id"],))
+        conn.execute("DELETE FROM equipos WHERE id=%s", (team["id"],))
+        conn.execute("DELETE FROM correo_salida WHERE orden_id=%s", (team["orden_id"],))
+        conn.execute("DELETE FROM ordenes WHERE id=%s", (team["orden_id"],))
+        return {
+            "id": team["id"],
+            "message": (f"Equipo de prueba {team['nombre']} eliminado por completo, junto con su pago de prueba "
+                        f"de ${Decimal(str(team['monto'])):.2f}. El cupo volvió a estar disponible."),
+        }
     conn.execute("DELETE FROM jugadores WHERE equipo_id=%s", (team["id"],))
     conn.execute("DELETE FROM equipo_imagenes WHERE equipo_id=%s", (team["id"],))
     conn.execute("UPDATE equipos SET estado='CANCELADO' WHERE id=%s", (team["id"],))
@@ -777,6 +793,7 @@ ACCIONES_ADMIN = {
     "/api/admin/admins": "Creó una cuenta administradora",
     "/api/admin/test-data-reset": "Vació los datos de prueba",
     "/api/admin/copa-caja/vocalias/reset": "Vació únicamente el historial de vocalías",
+    "/api/admin/copa-caja/reset": "Vació todas las cajas de la Copa (bar, entradas, vocalías y disponible)",
 }
 
 

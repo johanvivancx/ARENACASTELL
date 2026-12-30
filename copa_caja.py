@@ -505,3 +505,64 @@ def limpiar_historial_vocalias(conn, admin_uid, data, ip_address=""):
     deleted = conn.execute("DELETE FROM copa_movimientos WHERE cuenta='VOCALIAS'").rowcount
     return {"id": f"VOCALIAS-{deleted}", "eliminados": deleted,
             "message": f"Se eliminaron {deleted} movimientos de vocalías. Bar, entradas y disponible no se tocaron."}
+
+
+def vista_previa_vaciar_cajas(conn, admin_uid):
+    """Cuenta todo lo que se borraría al dejar las cajas de la Copa en cero."""
+    exigir_administrador(conn, admin_uid)
+    owner = conn.execute("SELECT * FROM usuarios WHERE id=%s", (admin_uid,)).fetchone()
+    if not es_propietario_administracion(owner):
+        raise HTTPError(403, "Solo la cuenta propietaria puede vaciar las cajas de la Copa.")
+    mov = conn.execute(
+        """SELECT count(*) AS total,
+        count(*) FILTER (WHERE cuenta='DISPONIBLE') AS disponible,
+        count(*) FILTER (WHERE cuenta='BAR') AS bar,
+        count(*) FILTER (WHERE cuenta='ENTRADAS') AS entradas,
+        count(*) FILTER (WHERE cuenta='VOCALIAS') AS vocalias,
+        COALESCE(max(id),0) AS ultimo_id
+        FROM copa_movimientos"""
+    ).fetchone()
+    deudas = conn.execute("SELECT count(*) AS total, COALESCE(max(id),0) AS ultimo FROM copa_bar_deudas").fetchone()
+    abonos = conn.execute("SELECT count(*) AS total, COALESCE(max(id),0) AS ultimo FROM copa_bar_abonos").fetchone()
+    return {
+        "movimientos": mov["total"], "disponible": mov["disponible"], "bar": mov["bar"],
+        "entradas": mov["entradas"], "vocalias": mov["vocalias"], "ultimo_movimiento": mov["ultimo_id"],
+        "deudas_bar": deudas["total"], "ultima_deuda": deudas["ultimo"],
+        "abonos_bar": abonos["total"], "ultimo_abono": abonos["ultimo"],
+    }
+
+
+def vaciar_cajas_copa(conn, admin_uid, data, ip_address=""):
+    """Deja en cero las cuatro cajas de la Copa y borra las deudas y abonos del bar."""
+    exigir_administrador(conn, admin_uid)
+    owner = conn.execute("SELECT * FROM usuarios WHERE id=%s", (admin_uid,)).fetchone()
+    if not es_propietario_administracion(owner):
+        raise HTTPError(403, "Solo la cuenta propietaria puede vaciar las cajas de la Copa.")
+    limitar_acceso(conn, f"cajas-reset:{admin_uid}:{ip_address}", max_attempts=5)
+    if data.get("confirmacion") != "BORRAR CAJAS":
+        raise ErrorValidacion("Escribe BORRAR CAJAS para confirmar.")
+    if not Usuario.desde_fila(owner).verificar_password(data.get("password", "")):
+        raise HTTPError(401, "La contraseña de administrador no coincide.")
+    expected = data.get("resumen")
+    claves = {"movimientos", "disponible", "bar", "entradas", "vocalias", "ultimo_movimiento",
+              "deudas_bar", "ultima_deuda", "abonos_bar", "ultimo_abono"}
+    if not isinstance(expected, dict) or set(expected) != claves or any(
+        type(value) is not int or value < 0 for value in expected.values()
+    ):
+        raise ErrorValidacion("Actualiza la vista previa antes de vaciar las cajas.")
+    conn.execute("SET LOCAL lock_timeout = '5s'")
+    conn.execute("SELECT pg_advisory_xact_lock(20491008)")
+    conn.execute("LOCK TABLE copa_movimientos, copa_bar_deudas, copa_bar_abonos IN EXCLUSIVE MODE")
+    current = vista_previa_vaciar_cajas(conn, admin_uid)
+    if current != expected:
+        raise HTTPError(409, "Los movimientos cambiaron. Revisa la vista previa otra vez.")
+    abonos = conn.execute("DELETE FROM copa_bar_abonos").rowcount
+    deudas = conn.execute("DELETE FROM copa_bar_deudas").rowcount
+    movimientos = conn.execute("DELETE FROM copa_movimientos").rowcount
+    total = movimientos + deudas + abonos
+    return {
+        "id": f"CAJAS-{total}", "eliminados": total,
+        "movimientos": movimientos, "deudas": deudas, "abonos": abonos,
+        "message": (f"Las cajas de la Copa quedaron en cero: se borraron {movimientos} movimientos, "
+                    f"{deudas} deudas y {abonos} abonos del bar. Resultados, goleadores e inscripciones no se tocaron."),
+    }
