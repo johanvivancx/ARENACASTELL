@@ -22,7 +22,7 @@ def _normalizar(value):
 
 @lru_cache(maxsize=1)
 def base():
-    source = (ROOT / "assets/copa-castell-datos.js").read_text(encoding="utf8").strip()
+    source = (ROOT / "assets/torneos-arena-castell-datos.js").read_text(encoding="utf8").strip()
     prefix = "window.CopaCastellData = "
     if not source.startswith(prefix) or not source.endswith(";"):
         raise RuntimeError("No se pudo leer la línea base de Copa Castell.")
