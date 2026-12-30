@@ -20,11 +20,11 @@
     <link rel="stylesheet" href="../assets/styles.css?v=20261011-programacion" />
     <link rel="stylesheet" href="../assets/site-refined.css?v=20261112-equipos" />
     <link rel="preload" href="../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../assets/torneos.css?v=20261229-femenina" />
+    <link rel="stylesheet" href="../assets/torneos.css?v=20261229-inscripcion" />
     <script src="../assets/copa-castell-datos.js?v=20261201-finales" defer></script>
     <script src="../assets/copa-castell.js?v=20261218-historial" defer></script>
     <!-- Funciones principales del sitio -->
-    <script src="../assets/app.js?v=20261112-equipos" defer></script>
+    <script src="../assets/app.js?v=20261229-femenino" defer></script>
     <script src="../assets/navidad-publico.js?v=20261219" defer></script>
     <script src="../assets/torneos-paneles.js?v=20261218-plata" defer></script>
   </head>
@@ -133,9 +133,10 @@
               <p class="torneo-estado">Próximo torneo femenino, fútbol 7</p>
               <h2 id="league-fem-title">League Castell <span>Femenino</span></h2>
               <p class="league-premio"><strong>$100</strong> <span>al campeón<br />$30 al vicecampeón</span></p>
-              <p class="league-fem-aviso">Inscripción gratuita, próximamente</p>
+              <p class="league-fem-aviso" id="league-fem-status" role="status">Inscripción gratuita</p>
               <div class="league-accion">
-                <a class="btn" href="https://wa.me/593999901241?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20League%20Castell%20Femenino" target="_blank" rel="noopener noreferrer">Pedir información por WhatsApp</a>
+                <a class="btn" id="league-fem-link" href="pagos_torneos.html" hidden>Inscribir a mi equipo</a>
+                <a class="btn secondary" href="https://wa.me/593999901241?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20League%20Castell%20Femenino" target="_blank" rel="noopener noreferrer">Pedir información por WhatsApp</a>
                 <a href="../assets/copa-castell-femenina.jpg" target="_blank" rel="noopener noreferrer">Ver afiche</a>
               </div>
               <dl class="datos">

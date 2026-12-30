@@ -656,6 +656,21 @@ function initTournaments() {
       $("#pasochoa-next-status").textContent = "Inscripciones aún no disponibles";
     }
   }
+  if ($("#league-fem-status")) {
+    const women = catalog.torneos.find(
+      (item) => item.nombre === "League Castell Femenino 2027",
+    );
+    const available = women && open.some((item) => item.id === women.id);
+    $("#league-fem-link").hidden = !available;
+    if (available) {
+      $("#league-fem-link").href = `${pageHref("pagos_torneos.html")}?torneo=${women.id}`;
+      $("#league-fem-status").textContent = "Inscripciones abiertas y gratuitas";
+    } else if (women) {
+      $("#league-fem-status").textContent = Number(women.disponibles) <= 0
+        ? "Cupos completos"
+        : "Inscripciones cerradas";
+    }
+  }
   if ($("#navidad-status")) {
     const christmas = catalog.torneos.find(
       (item) => item.nombre === "Cuadrangular Navideño 2026",

@@ -163,8 +163,15 @@ def test_mundial_de_clubes_se_muestra_como_terminado():
 
 def test_league_castell_no_promete_inscripcion_en_el_sistema():
     page=(STATIC/'pages/torneos.html').read_text(encoding='utf-8')
-    league=page[page.index('id="league-castell"'):page.index('id="cuadrangular-navideno"')]
+    league=page[page.index('id="league-castell"'):page.index('id="league-castell-femenino"')]
     assert 'wa.me/593999901241' in league and 'pagos_torneos.html' not in league
+
+
+def test_league_femenino_enlaza_la_inscripcion_web():
+    page=(STATIC/'pages/torneos.html').read_text(encoding='utf-8')
+    femenino=page[page.index('id="league-castell-femenino"'):page.index('id="cuadrangular-navideno"')]
+    assert 'id="league-fem-link"' in femenino and 'pagos_torneos.html' in femenino
+    assert 'League Castell Femenino 2027' in (STATIC/'assets/app.js').read_text(encoding='utf-8')
 
 
 def test_http_tres_flujos_completos(conn,user):
