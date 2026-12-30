@@ -467,11 +467,13 @@ class Handler(SimpleHTTPRequestHandler):
                 return s.pagar(conn, uid, match[1], data)
             if not match[2] and method == "GET":
                 return s.detalle_orden(conn, uid, match[1])
-        if match := re.fullmatch(r"/api/teams/(\d+)(/players|/remove)?", path):
+        if match := re.fullmatch(r"/api/teams/(\d+)(/players|/update|/remove)?", path):
             if not match[2] and method == "GET":
                 return s.lista_equipo(conn, uid, match[1])
             if match[2] == "/players" and method == "POST":
                 return s.agregar_jugador(conn, uid, match[1], data)
+            if match[2] == "/update" and method == "POST":
+                return s.editar_jugador(conn, uid, match[1], data)
             if match[2] == "/remove" and method == "POST":
                 return s.retirar_jugador(conn, uid, match[1], data)
         if match := re.fullmatch(r"/api/school/(\d+)/renew", path):

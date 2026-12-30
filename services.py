@@ -989,9 +989,8 @@ def lista_equipo(conn, uid, team_id):
     return team
 
 
-# Agrega un jugador
-def agregar_jugador(conn, uid, team_id, data):
-    team = equipo_usuario(conn, uid, team_id)
+# Revisa los datos de un jugador antes de guardarlo o corregirlo
+def _datos_jugador(conn, team, data, jugador_id=0):
     if team["fecha_inicio"] <= datetime.now(TZ).date():
         raise ErrorValidacion("El torneo comenzó; la lista ya está cerrada.")
     name = texto(data.get("nombre"), "Nombre del jugador")
@@ -1000,15 +999,41 @@ def agregar_jugador(conn, uid, team_id, data):
         raise ErrorValidacion("Revisa la cédula del jugador.")
     shirt = numero(data.get("numero_camiseta"), "Número de camiseta", 1, 99)
     if conn.execute(
-        "SELECT 1 FROM jugadores WHERE equipo_id=%s AND numero_camiseta=%s",
-        (team["id"], shirt),
+        "SELECT 1 FROM jugadores WHERE equipo_id=%s AND numero_camiseta=%s AND id<>%s",
+        (team["id"], shirt, jugador_id),
     ).fetchone():
         raise ErrorValidacion(f"La camiseta #{shirt} ya está asignada en este equipo.")
+    if conn.execute(
+        "SELECT 1 FROM jugadores WHERE equipo_id=%s AND cedula=%s AND id<>%s",
+        (team["id"], cedula, jugador_id),
+    ).fetchone():
+        raise ErrorValidacion("Esa cédula ya está registrada en este equipo.")
+    return name, cedula, shirt
+
+
+# Agrega un jugador
+def agregar_jugador(conn, uid, team_id, data):
+    team = equipo_usuario(conn, uid, team_id)
+    name, cedula, shirt = _datos_jugador(conn, team, data)
     conn.execute(
         "INSERT INTO jugadores(equipo_id,nombre,cedula,numero_camiseta) VALUES(%s,%s,%s,%s)",
         (team["id"], name, cedula, shirt),
     )
     return {"message": "Jugador registrado."}
+
+
+# Corrige los datos de un jugador sin sacarlo de la lista
+def editar_jugador(conn, uid, team_id, data):
+    team = equipo_usuario(conn, uid, team_id)
+    player_id = numero(data.get("jugador_id"), "Jugador")
+    name, cedula, shirt = _datos_jugador(conn, team, data, player_id)
+    if not conn.execute(
+        """UPDATE jugadores SET nombre=%s,cedula=%s,numero_camiseta=%s
+           WHERE id=%s AND equipo_id=%s RETURNING id""",
+        (name, cedula, shirt, player_id, team["id"]),
+    ).fetchone():
+        raise HTTPError(404, "No encontramos a esa persona en tu equipo.")
+    return {"message": "Datos corregidos."}
 
 
 # Retira un jugador

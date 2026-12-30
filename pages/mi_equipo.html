@@ -18,9 +18,10 @@
     <link rel="icon" href="../assets/favicon-arena-castell.png" type="image/png" />
     <!-- Estilos principales del sitio -->
     <link rel="stylesheet" href="../assets/styles.css?v=movil-chaca-5" />
-    <link rel="stylesheet" href="../assets/site-refined.css?v=20261112-equipos" />
+    <link rel="stylesheet" href="../assets/site-refined.css?v=20261229" />
+    <link rel="stylesheet" href="../assets/equipo.css?v=20261229" />
     <!-- Funciones principales del sitio -->
-    <script src="../assets/app.js?v=20261112-equipos" defer></script>
+    <script src="../assets/app.js?v=20261229-plantel" defer></script>
   </head>
 
   <body data-page="team">
@@ -83,117 +84,91 @@
 
     <!-- Contenido principal -->
     <main id="contenido">
-      <!-- Título de la página -->
-      <div class="page-intro container">
-        <!-- Ruta de navegación -->
+      <!-- Cabecera del equipo -->
+      <div class="container equipo">
         <nav class="breadcrumb" aria-label="Ruta de navegación">
-          <a href="../index.html">Inicio</a>
+          <a href="mis_reservas_inscripciones.html">Mi actividad</a>
           <span aria-hidden="true">/</span>
-          <span>Plantel del equipo</span>
+          <span>Mi equipo</span>
         </nav>
 
-        <h1>Arma tu plantel.</h1>
-        <p>
-          Registra los datos y el número de camiseta de cada jugador. Podrás corregir la lista
-          antes del inicio del torneo.
-        </p>
-      </div>
-
-      <!-- Jugadores del equipo -->
-      <section class="container content-section">
         <!-- Control de acceso -->
         <div id="auth-gate" class="notice warning" hidden>
           <p>
-            Para guardar tu operación,
+            Para ver tu equipo,
             <a data-login-link href="iniciar_sesion.html">inicia sesión</a>
             o
-            <a data-register-link href="registrarse.html">crea tu cuenta</a>
-            . Así encontrarás tus pagos y comprobantes en un solo lugar.
+            <a data-register-link href="registrarse.html">crea tu cuenta</a>.
           </p>
         </div>
 
-        <!-- Mensajes del formulario -->
+        <!-- Mensajes generales -->
         <div id="form-message" role="alert" tabindex="-1" hidden></div>
 
-        <div class="team-roster-layout">
-          <div class="panel team-roster-panel">
-            <div class="team-roster-hero">
-              <div>
-                <p class="eyebrow" id="team-tournament">TORNEO</p>
-                <h2 id="team-title">Plantel del equipo</h2>
-                <p id="roster-count">0 jugadores registrados</p>
-              </div>
-              <div class="team-roster-progress" aria-hidden="true"><span id="roster-progress"></span></div>
+        <div id="equipo-contenido" hidden>
+          <header class="equipo-cabecera">
+            <div class="equipo-identidad">
+              <p id="team-tournament"></p>
+              <h1 id="team-title">Mi equipo</h1>
+              <p class="equipo-plazo" id="team-deadline"></p>
             </div>
+            <p class="equipo-conteo">
+              <strong id="roster-count">0</strong>
+              <span id="roster-limit"></span>
+            </p>
+          </header>
 
-            <!-- Lista de jugadores -->
-            <div id="roster"></div>
+          <div class="equipo-zona">
+            <!-- Registro y corrección -->
+            <form method="post" class="equipo-ficha" id="player-form" novalidate>
+              <div class="ficha-vista" id="shirt-preview" aria-hidden="true"></div>
+
+              <div class="ficha-datos">
+                <h2 id="player-form-title">Nueva jugadora</h2>
+                <input type="hidden" name="jugador_id" id="jugador_id" />
+
+                <div class="field">
+                  <label for="nombre">Nombre completo</label>
+                  <input id="nombre" name="nombre" type="text" required minlength="2" maxlength="100" autocomplete="off" autocapitalize="words" aria-describedby="nombre-ayuda" />
+                  <small id="nombre-ayuda" class="ficha-ayuda"></small>
+                </div>
+
+                <div class="ficha-par">
+                  <div class="field">
+                    <label for="cedula">Cédula</label>
+                    <input id="cedula" name="cedula" type="text" required maxlength="10" inputmode="numeric" autocomplete="off" aria-describedby="cedula-ayuda" />
+                    <small id="cedula-ayuda" class="ficha-ayuda"></small>
+                  </div>
+                  <div class="field">
+                    <label for="numero_camiseta">Dorsal</label>
+                    <input id="numero_camiseta" name="numero_camiseta" type="text" required maxlength="2" inputmode="numeric" autocomplete="off" aria-describedby="dorsal-ayuda" />
+                    <small id="dorsal-ayuda" class="ficha-ayuda"></small>
+                  </div>
+                </div>
+
+                <div class="ficha-libres" id="free-numbers" role="group" aria-label="Dorsales libres"></div>
+
+                <p class="ficha-estado" id="player-status" role="status"></p>
+
+                <div class="ficha-acciones">
+                  <button class="btn" type="submit" id="player-submit">Agregar al equipo</button>
+                  <button class="btn quiet" type="button" id="player-cancel" hidden>Cancelar</button>
+                  <button class="ficha-retirar" type="button" id="player-remove" hidden>Retirar del equipo</button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Una camiseta por cupo -->
+            <section class="camerino" aria-labelledby="camerino-title">
+              <div class="camerino-titulo">
+                <h2 id="camerino-title">Camerino</h2>
+                <p id="camerino-ayuda"></p>
+              </div>
+              <ul id="roster"></ul>
+            </section>
           </div>
-
-          <!-- Registro de jugadores -->
-          <form method="post" class="panel team-player-form" id="player-form">
-            <p class="eyebrow">NUEVO INTEGRANTE</p>
-            <h2>Registrar jugador</h2>
-            <p class="small-text muted">La cédula y el número de camiseta no pueden repetirse dentro del equipo.</p>
-
-            <div class="form-grid">
-              <div class="field full">
-                <label for="nombre">Nombre completo</label>
-                <input
-                  id="nombre"
-                  name="nombre"
-                  type="text"
-                  required
-                  minlength="2"
-                  maxlength="100"
-                />
-              </div>
-
-              <div class="field full">
-                <label for="cedula">Cédula ecuatoriana</label>
-                <input
-                  id="cedula"
-                  name="cedula"
-                  type="text"
-                  required
-                  pattern="[0-9]{10}"
-                  maxlength="10"
-                  inputmode="numeric"
-                  data-cedula
-                />
-              </div>
-
-              <div class="field full">
-                <label for="numero_camiseta">Número de camiseta</label>
-                <input
-                  id="numero_camiseta"
-                  name="numero_camiseta"
-                  type="number"
-                  required
-                  min="1"
-                  max="99"
-                  step="1"
-                  inputmode="numeric"
-                  placeholder="Ej.: 10"
-                />
-                <small>Elige un número del 1 al 99.</small>
-              </div>
-            </div>
-
-            <!-- Acciones del formulario -->
-            <div class="form-actions">
-              <button class="btn" type="submit">
-                Registrar jugador
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12l4 4L19 6" />
-                </svg>
-              </button>
-            </div>
-
-            <a href="mis_reservas_inscripciones.html" class="text-link">Volver a mi actividad</a>
-          </form>
         </div>
-      </section>
+      </div>
     </main>
 
     <!-- Pie de página -->

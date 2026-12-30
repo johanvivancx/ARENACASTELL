@@ -441,12 +441,27 @@ bindForm("#payment-form", async (data) => {
   const result = await api(`/orders/${currentOrder.id}/pay`, data);
   location.href = `${pageHref("confirmacion.html")}?orden=${encodeURIComponent(result.id)}`;
 });
-bindForm("#player-form", async (data, form) => {
+bindForm("#player-form", async (data) => {
   needUser();
-  await api(`/teams/${query.get("equipo")}/players`, data);
-  form.reset();
+  const error = checkPlayer(true);
+  if (error) {
+    error.focus();
+    return {};
+  }
+  const editing = Boolean(data.jugador_id);
+  try {
+    await api(`/teams/${teamData.id}/${editing ? "update" : "players"}`, data);
+  } catch (failure) {
+    if (failure.status === 401) throw failure;
+    playerStatus(failure.message, "error");
+    return {};
+  }
+  const name = data.nombre.trim();
   await loadTeam();
-  showMessage("Jugador registrado.", "success");
+  selectPlayer(null, data.cedula);
+  playerStatus(editing ? `Datos de ${name} corregidos.` : `${name} ya está en el equipo.`, "good");
+  if (!editing && !$("#nombre").disabled) $("#nombre").focus();
+  return { submitLabel: esc($("#player-submit").dataset.label) };
 });
 bindForm("#report-filter", async (data) => {
   await loadReports(data);
@@ -848,17 +863,22 @@ async function loadOrder() {
     $("#confirmation-title").textContent = title;
     $("#confirmation-description").textContent =
       currentOrder.tipo === "TORNEO"
-        ? "Ahora completa tu lista de jugadores desde Mi actividad."
+        ? "Falta un paso: registra a cada integrante con su cédula y su dorsal."
         : "Tu pago quedó registrado. Encontrarás todos los detalles en tu cuenta.";
     const mail = currentOrder.correo;
     $("#confirmation-mail").textContent =
       freeTournament
-        ? "La inscripción quedó confirmada sin cobro. Puedes gestionar la lista de jugadores desde Mi actividad."
+        ? "La inscripción quedó confirmada sin cobro. Puedes volver a tu equipo cuando quieras desde Mi actividad."
         : mail?.estado_envio === "ENVIADO"
         ? `Enviamos la confirmación y el comprobante a ${mail.destinatario}. Revisa también spam. Puedes consultarlos en Mi actividad.`
         : mail?.estado_envio === "PENDIENTE"
           ? `Tu confirmación está pendiente de envío a ${mail.destinatario}. La información y el comprobante ya están disponibles en Mi actividad.`
           : "La información y el comprobante están disponibles en Mi actividad. Si necesitas ayuda con el correo, comunícate con Arena Castell.";
+    if (currentOrder.tipo === "TORNEO" && currentOrder.equipo?.id) {
+      $("#confirmation-team").href = `${pageHref("mi_equipo.html")}?equipo=${currentOrder.equipo.id}`;
+      $("#confirmation-team").hidden = false;
+      $("#confirmation-activity").classList.add("secondary");
+    }
     if (freeTournament) {
       $("#confirmation-eyebrow").textContent = "INSCRIPCIÓN CONFIRMADA";
       $("#receipt-kind").textContent = "CONSTANCIA DE INSCRIPCIÓN";
@@ -1011,46 +1031,203 @@ function nextMonth(day) {
   return d.toISOString().slice(0, 7);
 }
 
+// Plantel del equipo: una camiseta por cupo
+let teamData = null;
+let playerWord = "jugador";
+
+// Apellido que va en la espalda: el primero de los dos apellidos
+function shirtName(fullName) {
+  const words = String(fullName || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "";
+  let index = words.length < 3 ? words.length - 1 : words.length - 2;
+  while (/^(de|del|la|las|los)$/i.test(words[index]) && index < words.length - 1) index++;
+  return words[index].slice(0, 12).toLocaleUpperCase("es");
+}
+
+// Camiseta vista de espalda
+function shirt(number, name = "") {
+  const size = name.length > 9 ? 9.5 : name.length > 7 ? 11 : 13;
+  return `<svg class="camiseta" viewBox="0 0 120 124" aria-hidden="true" focusable="false">
+    <path class="camiseta-tela" d="M42 7 14 19 2 49l19 9 6-12v70a5 5 0 0 0 5 5h56a5 5 0 0 0 5-5V46l6 12 19-9-12-30L78 7c-4 8-32 8-36 0Z" />
+    <path class="camiseta-borde" d="M42 7c4 8 32 8 36 0M4 44l19 9M116 44l-19 9M27 112h66" />
+    ${name ? `<text class="camiseta-nombre" x="60" y="42" font-size="${size}">${esc(name)}</text>` : ""}
+    <text class="camiseta-numero" x="60" y="${name ? 92 : 86}" font-size="${name ? 48 : 52}">${esc(number)}</text>
+  </svg>`;
+}
+
+function playerStatus(text, type = "") {
+  const status = $("#player-status");
+  status.textContent = text;
+  status.dataset.tipo = type;
+}
+
+// Revisa cada dato mientras se escribe; con "all" exige que estén completos
+function checkPlayer(all = false) {
+  const id = $("#jugador_id").value;
+  const others = teamData.jugadores.filter((p) => String(p.id) !== id);
+  const name = $("#nombre").value.trim();
+  const cedula = $("#cedula").value;
+  const number = $("#numero_camiseta").value;
+  const sameCedula = others.find((p) => p.cedula === cedula);
+  const sameNumber = others.find((p) => p.numero_camiseta === Number(number));
+  const checks = [
+    ["nombre", "", name.length < 2 && all ? "Escribe el nombre completo." : ""],
+    ["cedula",
+      cedula.length > 0 && cedula.length < 10 ? `Faltan ${10 - cedula.length} dígitos` : "",
+      !cedula ? (all ? "Escribe la cédula." : "")
+        : cedula.length < 10 ? (all ? "La cédula tiene 10 dígitos." : "")
+        : !validCedula(cedula) ? "Esa cédula no es válida. Revisa los números."
+        : sameCedula ? `Ya la registraste con ${sameCedula.nombre}.` : ""],
+    ["dorsal", "Del 1 al 99",
+      !number ? (all ? "Elige un dorsal." : "")
+        : Number(number) < 1 ? "Usa un número del 1 al 99."
+        : sameNumber ? `El ${Number(number)} ya es de ${sameNumber.nombre}.` : ""],
+  ];
+  let first = null;
+  checks.forEach(([key, hint, error]) => {
+    const input = $(key === "dorsal" ? "#numero_camiseta" : `#${key}`);
+    const help = $(`#${key}-ayuda`);
+    const ok = key === "cedula" && !error && cedula.length === 10;
+    help.textContent = error || (ok ? "Cédula válida" : hint);
+    help.dataset.tipo = error ? "error" : ok ? "good" : "";
+    input.setAttribute("aria-invalid", String(Boolean(error)));
+    if (error && !first) first = input;
+  });
+  $("#shirt-preview").innerHTML = shirt(number || "?", shirtName(name) || "APELLIDO");
+  $("#shirt-preview").classList.toggle("vacia", !name && !number);
+  $$("#free-numbers button").forEach((button) =>
+    button.setAttribute("aria-pressed", String(button.dataset.number === String(Number(number)))),
+  );
+  return first;
+}
+
+// Prepara la ficha para agregar o para corregir a una persona
+function selectPlayer(id, justSaved = "") {
+  const player = teamData.jugadores.find((p) => String(p.id) === String(id));
+  const form = $("#player-form");
+  const closed = teamData.estado !== "CONFIRMADO" || teamData.fecha_inicio <= catalog.hoy;
+  const full = teamData.jugadores.length >= teamData.max_jugadores;
+  const locked = closed || (full && !player);
+  form.reset();
+  $("#jugador_id").value = player ? player.id : "";
+  if (player) {
+    $("#nombre").value = player.nombre;
+    $("#cedula").value = player.cedula;
+    $("#numero_camiseta").value = player.numero_camiseta;
+  }
+  const capital = playerWord[0].toUpperCase() + playerWord.slice(1);
+  $("#player-form-title").textContent = player
+    ? "Corregir datos"
+    : playerWord === "jugadora" ? "Nueva jugadora" : "Nuevo jugador";
+  const submit = $("#player-submit");
+  submit.dataset.label = player ? "Guardar cambios" : `Agregar ${playerWord}`;
+  submit.textContent = submit.dataset.label;
+  form.dataset.locked = String(locked);
+  submit.disabled = locked;
+  ["nombre", "cedula", "numero_camiseta"].forEach((key) => ($(`#${key}`).disabled = locked));
+  $("#player-cancel").hidden = !player;
+  $("#player-remove").hidden = !player || closed;
+  $("#player-remove").textContent = "Retirar del equipo";
+  $("#player-remove").dataset.confirm = "";
+  playerStatus(
+    closed ? "La lista ya está cerrada." : locked ? `Tu equipo está completo. Toca una camiseta para corregir sus datos.` : "",
+  );
+
+  const used = new Set(teamData.jugadores.filter((p) => p !== player).map((p) => p.numero_camiseta));
+  const free = [];
+  for (let n = 1; n <= 99 && free.length < 12; n++) if (!used.has(n)) free.push(n);
+  $("#free-numbers").innerHTML = locked
+    ? ""
+    : `<span>Dorsales libres</span>${free.map((n) => `<button type="button" data-number="${n}" aria-pressed="false" aria-label="Usar el dorsal ${n}">${n}</button>`).join("")}`;
+
+  const slots = teamData.jugadores
+    .slice()
+    .sort((a, b) => a.numero_camiseta - b.numero_camiseta)
+    .map((p) => `<li><button type="button" class="percha${p === player ? " activa" : ""}${p.cedula === justSaved ? " nueva" : ""}" data-player="${p.id}" aria-label="${capital} ${esc(p.nombre)}, dorsal ${p.numero_camiseta}. ${closed ? "Ver" : "Corregir"} datos">
+      ${shirt(p.numero_camiseta)}<strong>${esc(p.nombre)}</strong><small>${esc(p.cedula)}</small></button></li>`);
+  const empty = teamData.max_jugadores - teamData.jugadores.length;
+  for (let n = 0; n < empty; n++)
+    slots.push(`<li class="percha percha-libre">${n === 0 && !locked ? `<button type="button" data-player="" aria-label="Agregar ${playerWord}">${shirt("+")}<strong>Agregar</strong></button>` : shirt("")}</li>`);
+  $("#roster").innerHTML = slots.join("");
+  checkPlayer();
+}
+
 // Carga jugadores del equipo
 async function loadTeam() {
   needUser();
   const id = query.get("equipo");
   if (!id) throw new Error("Selecciona tu equipo desde Mi actividad.");
-  const team = await api(`/teams/${encodeURIComponent(id)}`);
-  $("#team-title").textContent = team.nombre;
-  $("#team-tournament").textContent = team.torneo;
-  $("#roster-count").textContent =
-    `${team.jugadores.length} de ${team.max_jugadores} jugadores`;
-  $("#roster-progress").style.width = `${Math.min(100, (team.jugadores.length / team.max_jugadores) * 100)}%`;
-  $("#roster").innerHTML = team.jugadores.length
-    ? `<div class="roster-grid">${team.jugadores.map((p) => `<article class="roster-player-card"><div class="roster-shirt-number" aria-label="Camiseta número ${esc(p.numero_camiseta)}"><span>#</span>${esc(p.numero_camiseta)}</div><div class="roster-player-copy"><small>Jugador ${esc(p.posicion)}</small><h3>${esc(p.nombre)}</h3><p>Cédula ${esc(p.cedula)}</p></div><button class="btn small danger" type="button" data-remove="${p.id}" data-name="${esc(p.nombre)}">Retirar</button></article>`).join("")}</div>`
-    : '<p class="muted small-text">Todavía no hay jugadores. Registra el primero con el formulario.</p>';
-  const locked =
-    team.jugadores.length >= team.max_jugadores ||
-    team.estado !== "CONFIRMADO" ||
-    team.fecha_inicio <= catalog.hoy;
-  $("#player-form").dataset.locked = String(locked);
-  $("#player-form button[type=submit]").disabled = locked;
-  $$("[data-remove]").forEach((button) =>
-    button.addEventListener("click", async () => {
-      if (
-        !confirm(
-          `¿Retirar a ${button.dataset.name} de la lista? Podrás volver a registrarlo antes del inicio del torneo.`,
-        )
-      )
-        return;
-      button.disabled = true;
-      try {
-        await api(`/teams/${team.id}/remove`, {
-          jugador_id: button.dataset.remove,
-        });
-        await loadTeam();
-      } catch (error) {
-        showMessage(error.message);
-        button.disabled = false;
-      }
+  const firstLoad = !teamData;
+  teamData = await api(`/teams/${encodeURIComponent(id)}`);
+  const women = /femenin/i.test(teamData.torneo);
+  playerWord = women ? "jugadora" : "jugador";
+  document.body.classList.toggle("equipo-femenino", women);
+  $("#team-title").textContent = teamData.nombre;
+  $("#team-tournament").textContent = teamData.torneo;
+  const total = teamData.jugadores.length;
+  $("#roster-count").textContent = total;
+  $("#roster-limit").textContent = `de ${teamData.max_jugadores} ${playerWord}${women ? "s" : "es"}`;
+  const days = Math.round((Date.parse(teamData.fecha_inicio) - Date.parse(catalog.hoy)) / 864e5);
+  $("#team-deadline").textContent = days > 0
+    ? `El torneo empieza el ${dates(teamData.fecha_inicio)}. ${days === 1 ? "Hoy es el último día" : `Te quedan ${days} días`} para completar o corregir la lista.`
+    : `El torneo empezó el ${dates(teamData.fecha_inicio)}. La lista ya está cerrada.`;
+  $("#camerino-ayuda").textContent = total && days > 0
+    ? "Toca una camiseta para corregir sus datos."
+    : total ? "" : `Aquí aparecerá cada ${playerWord} con su dorsal.`;
+  $("#equipo-contenido").hidden = false;
+  selectPlayer(null);
+  if (!firstLoad) return;
+
+  ["cedula", "numero_camiseta"].forEach((key) =>
+    $(`#${key}`).addEventListener("input", (event) => {
+      event.target.value = event.target.value.replace(/\D/g, "");
     }),
   );
+  $("#player-form").addEventListener("input", () => {
+    playerStatus("");
+    checkPlayer();
+  });
+  $("#free-numbers").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-number]");
+    if (!button) return;
+    $("#numero_camiseta").value = button.dataset.number;
+    checkPlayer();
+  });
+  $("#roster").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-player]");
+    if (!button) return;
+    selectPlayer(button.dataset.player);
+    $("#player-form").scrollIntoView({
+      block: "nearest",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+    $("#nombre").focus({ preventScroll: true });
+  });
+  $("#player-cancel").addEventListener("click", () => {
+    selectPlayer(null);
+    $("#nombre").focus();
+  });
+  $("#player-remove").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const player = teamData.jugadores.find((p) => String(p.id) === $("#jugador_id").value);
+    if (!button.dataset.confirm) {
+      button.dataset.confirm = "1";
+      button.textContent = `Sí, retirar a ${player.nombre}`;
+      playerStatus("Toca otra vez para confirmar.");
+      return;
+    }
+    button.disabled = true;
+    try {
+      await api(`/teams/${teamData.id}/remove`, { jugador_id: player.id });
+      await loadTeam();
+      playerStatus(`${player.nombre} salió de la lista. Su dorsal quedó libre.`, "good");
+      $("#nombre").focus();
+    } catch (error) {
+      playerStatus(error.message, "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
 }
 
 // Construye tablas accesibles

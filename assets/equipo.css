@@ -1,0 +1,178 @@
+/* Mi equipo: registro de jugadores como un camerino con una camiseta por cupo. */
+@font-face { font-family: "Archivo"; src: url("fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Bodoni Moda"; src: url("fonts/bodoni-latin.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+
+body[data-page="team"] {
+  --font: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --titulo: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --fondo-equipo: linear-gradient(150deg, #16365c 0%, #0f2036 58%, #0b131f 100%);
+  --ficha: #131b26;
+  --campo: #0c121a;
+  --borde: #33445a;
+  --suave: #b3bfcc;
+  --metal: #d5dde6;
+  --tela: #1f5a9c;
+  --tela-luz: #dfe8f1;
+}
+body[data-page="team"].equipo-femenino {
+  --titulo: "Bodoni Moda", Georgia, serif;
+  --fondo-equipo: linear-gradient(150deg, #57193a 0%, #2e1022 58%, #160910 100%);
+  --ficha: #1f0f18;
+  --campo: #14090f;
+  --borde: #57303f;
+  --suave: #cdb8c0;
+  --metal: #e6cc91;
+  --tela: #a3205a;
+  --tela-luz: #f2dba6;
+}
+.equipo { padding-block: 28px 88px; font-family: var(--font); }
+.equipo .breadcrumb { margin-bottom: 22px; }
+
+/* Cabecera */
+.equipo-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 48px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: clamp(26px, 4vw, 52px);
+  border: 1px solid var(--borde);
+  border-radius: 18px 18px 0 0;
+  background: var(--fondo-equipo);
+}
+.equipo-identidad { flex: 1 1 420px; min-width: 0; }
+.equipo-identidad > p { margin: 0; color: var(--metal); font-size: 16px; }
+.equipo-identidad h1 {
+  margin: 10px 0 16px;
+  font-family: var(--titulo);
+  font-size: clamp(38px, 6vw, 76px);
+  font-stretch: 112%;
+  font-weight: 620;
+  letter-spacing: -.025em;
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+}
+.equipo-identidad .equipo-plazo { max-width: 58ch; color: #e8e4e6; line-height: 1.6; }
+.equipo-conteo { display: flex; gap: 12px; align-items: baseline; margin: 0; }
+.equipo-conteo strong { color: var(--metal); font-size: clamp(64px, 9vw, 116px); font-stretch: 116%; font-weight: 640; letter-spacing: -.05em; line-height: .8; font-variant-numeric: lining-nums tabular-nums; }
+.equipo-conteo span { color: #e8e4e6; font-size: 17px; }
+
+/* Ficha y camerino */
+.equipo-zona {
+  display: grid;
+  grid-template-columns: minmax(330px, 410px) minmax(0, 1fr);
+  align-items: start;
+  border: 1px solid var(--borde);
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+  background: var(--ficha);
+}
+.equipo-ficha { position: sticky; top: 16px; padding: clamp(20px, 2.6vw, 34px); scroll-margin-top: 16px; }
+.ficha-vista { width: min(220px, 62%); margin: 0 auto 22px; }
+.ficha-vista.vacia { opacity: .5; }
+.equipo-ficha h2, .camerino h2 { margin: 0; font-size: 24px; font-weight: 640; letter-spacing: -.015em; }
+.ficha-datos { display: grid; gap: 18px; }
+.ficha-par { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 14px; }
+.equipo-ficha .field { min-width: 0; margin: 0; }
+.equipo-ficha .field label { font-size: 15px; font-weight: 600; }
+.equipo-ficha .field input {
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--campo);
+  color: #fff;
+  font: 500 17px/1.2 var(--font);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.equipo-ficha .field input:focus { border-color: var(--metal); outline: 2px solid var(--metal); outline-offset: 1px; }
+.equipo-ficha .field input[aria-invalid="true"] { border-color: #ff9d9d; }
+.equipo-ficha #numero_camiseta { font-size: 22px; font-weight: 700; text-align: center; }
+.equipo-ficha .field small.ficha-ayuda { display: block; min-height: 20px; margin-top: 6px; color: var(--suave); font-size: 14px; line-height: 1.45; }
+[data-tipo="error"] { color: #ffb3b3 !important; }
+[data-tipo="good"] { color: #a4e8c4 !important; }
+#nombre-ayuda:empty { display: none; }
+.ficha-libres { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.ficha-libres:empty { display: none; }
+.ficha-libres span { grid-column: 1 / -1; color: var(--suave); font-size: 14px; }
+.ficha-libres button {
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: transparent;
+  color: #f4f4f4;
+  font: 600 16px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.ficha-libres button:hover { border-color: var(--metal); }
+.ficha-libres button[aria-pressed="true"] { border-color: var(--metal); background: var(--metal); color: #17100a; }
+.ficha-estado { margin: 0; color: var(--suave); font-size: 15px; line-height: 1.5; }
+.ficha-estado:empty { display: none; }
+.ficha-acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ficha-acciones .btn { min-height: 52px; font-size: 15px; }
+.ficha-acciones .btn[type="submit"] { flex: 1 1 180px; border-color: var(--metal); background: var(--metal); color: #17100a; }
+.ficha-acciones .btn[type="submit"]:hover { filter: brightness(1.08); }
+.ficha-acciones .btn:disabled { opacity: .45; }
+.ficha-acciones [hidden] { display: none; }
+.ficha-retirar { flex-basis: 100%; min-height: 44px; border: 0; background: none; color: #ffb3b3; font: 600 15px/1.3 var(--font); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ficha-retirar[data-confirm="1"] { border-radius: 8px; background: #8f2f3b; color: #fff; text-decoration: none; }
+
+.camerino { min-width: 0; padding: clamp(20px, 2.6vw, 34px); border-left: 1px solid var(--borde); }
+.camerino-titulo { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; justify-content: space-between; margin-bottom: 22px; }
+.camerino-titulo p { margin: 0; color: var(--suave); font-size: 15px; }
+#roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+#roster li { min-width: 0; }
+button.percha, .percha-libre button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 12px 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: #fff;
+  font-family: var(--font);
+  text-align: center;
+  cursor: pointer;
+}
+button.percha:hover, .percha-libre button:hover { border-color: var(--borde); background: rgba(255, 255, 255, .045); }
+button.percha.activa { border-color: var(--metal); background: rgba(255, 255, 255, .07); }
+.percha .camiseta { width: min(100%, 96px); }
+.percha strong { margin-top: 10px; font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.percha small { margin-top: 3px; color: var(--suave); font-size: 13px; font-variant-numeric: tabular-nums; }
+.percha-libre { display: flex; justify-content: center; align-items: flex-start; }
+.percha-libre > .camiseta { margin-top: 13px; }
+
+/* Camiseta */
+.camiseta { display: block; width: 100%; height: auto; }
+.camiseta-tela { fill: var(--tela); }
+.camiseta-borde { fill: none; stroke: var(--tela-luz); stroke-width: 3; stroke-linecap: round; }
+.camiseta text { fill: #fff; font-family: "Archivo", sans-serif; font-weight: 760; text-anchor: middle; }
+.camiseta-numero { font-stretch: 100%; letter-spacing: -.03em; font-variant-numeric: lining-nums; }
+.camiseta-nombre { font-stretch: 92%; letter-spacing: .04em; }
+.percha-libre .camiseta-tela { fill: none; stroke: var(--borde); stroke-width: 1.8; stroke-dasharray: 5 5; }
+.percha-libre .camiseta-borde { display: none; }
+.percha-libre .camiseta text { fill: var(--metal); font-weight: 500; }
+.percha-libre button .camiseta-tela { stroke: var(--metal); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .percha.nueva .camiseta { animation: colgar .5s cubic-bezier(.2, .8, .3, 1); transform-origin: 50% 0; }
+  @keyframes colgar { from { transform: translateY(-14px) rotate(-7deg); } 60% { transform: rotate(3deg); } to { transform: none; } }
+}
+@media (max-width: 900px) {
+  .equipo-zona { grid-template-columns: minmax(0, 1fr); }
+  .equipo-ficha { position: static; }
+  .camerino { border-top: 1px solid var(--borde); border-left: 0; }
+}
+@media (max-width: 560px) {
+  .equipo { padding-block: 18px 56px; }
+  .equipo-cabecera { gap: 22px; }
+  .ficha-vista { width: 132px; margin-bottom: 14px; }
+  #roster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  button.percha, .percha-libre button { padding-inline: 4px; }
+  .percha-libre ~ .percha-libre ~ .percha-libre ~ .percha-libre { display: none; }
+}
