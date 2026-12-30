@@ -1944,6 +1944,8 @@ function initSecurityPanel() {
 function initAdminWorkspace() {
   const menu = $(".admin-section-nav");
   if (!menu) return;
+  const who = $("#admin-who-name");
+  if (who && session.usuario) who.textContent = session.usuario.nombre;
   const shell = $("#admin-shell");
   const sidebarToggle = $("#admin-sidebar-toggle");
   const sidebarHome = $("#admin-sidebar-home");

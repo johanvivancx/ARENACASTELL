@@ -26,10 +26,17 @@ body[data-page="admin"] .breadcrumb { margin-bottom: 14px; }
   background: linear-gradient(160deg, #1e2325, #111415);
 }
 
-.admin-sidebar .admin-menu-heading { padding: 0 12px; margin-bottom: 20px; }
-.admin-sidebar .admin-menu-heading .eyebrow { font-size: 10px; }
-.admin-sidebar .admin-menu-heading h2 { margin: 8px 0; font-size: 19px; letter-spacing: .03em; }
-.admin-sidebar .admin-menu-heading > p:last-child { margin: 0; font-size: 12px; line-height: 1.5; }
+.admin-sidebar .admin-menu-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 2px 12px 15px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-who-role { color: #99a3a5; font-size: 11px; }
+.admin-who-name { font-size: 16px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; overflow-wrap: anywhere; }
+.admin-who-name:empty::before { content: "Administrador"; }
 
 .admin-sidebar .admin-section-nav {
   display: flex;
@@ -82,6 +89,11 @@ body[data-page="admin"] .breadcrumb { margin-bottom: 14px; }
   font-weight: 750;
   letter-spacing: .13em;
 }
+.admin-sidebar .admin-section-nav button.admin-nav-danger > strong { color: #e4a7af; }
+.admin-sidebar .admin-section-nav button.admin-nav-danger .admin-nav-top svg { stroke: #d98f98; }
+.admin-sidebar .admin-section-nav button.admin-nav-danger:hover,
+.admin-sidebar .admin-section-nav button.admin-nav-danger:focus-visible { border-color: #8f5a61; background: #30232620; background: #2c2023; }
+.admin-sidebar .admin-section-nav button.admin-nav-danger[aria-pressed="true"] { border-color: #b06770; background: #3a2529; color: #ffe1e5; }
 .admin-sidebar .admin-more-tools { margin: 20px 10px 0; padding-top: 17px; border-top: 1px solid var(--line); }
 .admin-sidebar .admin-more-tools summary { font-size: 12px; }
 .admin-sidebar .admin-more-tools-links { flex-direction: column; align-items: stretch; }

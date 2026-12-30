@@ -20,12 +20,12 @@
     <link rel="stylesheet" href="../assets/styles.css?v=20261026-restaurante-logo" />
     <link rel="stylesheet" href="../assets/site-refined.css?v=20261229-fotos" />
     <link rel="stylesheet" href="../assets/super-chaca.css?v=20261011-retiro-alumnos" />
-    <link rel="stylesheet" href="../assets/admin-sidebar.css?v=20261026-security" />
+    <link rel="stylesheet" href="../assets/admin-sidebar.css?v=20261230-menu" />
     <!-- Funciones principales del sitio -->
     <script src="../assets/copa-inscripciones-admin.js?v=20261025-acuerdo-colombia" defer></script>
     <script src="../assets/copa-caja-admin.js?v=20261230-cajas" defer></script>
     <script src="../assets/restaurante-admin.js?v=20261026-restaurante" defer></script>
-    <script src="../assets/app.js?v=20261230-cajas" defer></script>
+    <script src="../assets/app.js?v=20261230-menu" defer></script>
   </head>
 
   <body data-page="admin">
@@ -123,9 +123,8 @@
           <div class="admin-shell" id="admin-shell">
           <aside class="admin-sidebar" id="admin-sidebar" aria-label="Áreas de administración">
           <div id="admin-menu-heading" class="admin-menu-heading">
-            <p class="eyebrow">PANEL DE ADMINISTRACIÓN</p>
-            <h2>ARENA CASTELL</h2>
-            <p>Elige el área que necesitas gestionar.</p>
+            <span class="admin-who-role">Sesión de administrador</span>
+            <strong id="admin-who-name" class="admin-who-name"></strong>
           </div>
           <nav class="admin-section-nav" aria-label="Secciones del panel de administrador">
             <button id="admin-sidebar-home" type="button" aria-pressed="true"><span class="admin-home-icon" aria-hidden="true">⌂</span><strong>Inicio y resumen</strong></button>
@@ -182,15 +181,20 @@
               <small>Estado de las protecciones de la página</small>
               <span class="admin-nav-arrow" aria-hidden="true">↗</span>
             </button>
+            <p class="admin-side-group">Sistema</p>
+            <button type="button" data-admin-target="admin-administradores" hidden>
+              <span class="admin-nav-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9c0-3 2-5 7-5m6 0h6m-3-3v6" /></svg></span>
+              <strong>Agregar administrador</strong>
+            </button>
+            <button type="button" data-admin-target="admin-correos">
+              <span class="admin-nav-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3V6Zm0 1 9 7 9-7" /></svg></span>
+              <strong>Envío de correos</strong>
+            </button>
+            <button type="button" data-admin-target="admin-limpieza" class="admin-nav-danger">
+              <span class="admin-nav-top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2m-7 0 1 13h6l1-13" /></svg></span>
+              <strong>Vaciar datos de prueba</strong>
+            </button>
           </nav>
-          <details class="admin-more-tools">
-            <summary>Más herramientas administrativas</summary>
-            <div class="admin-more-tools-links">
-              <button type="button" data-admin-target="admin-administradores" hidden>Agregar administrador</button>
-              <button type="button" data-admin-target="admin-correos">Envío de correos</button>
-              <button type="button" data-admin-target="admin-limpieza" class="admin-nav-danger">Vaciar datos de prueba</button>
-            </div>
-          </details>
           </aside>
           <div class="admin-main">
           <button id="admin-sidebar-toggle" type="button" aria-controls="admin-sidebar" aria-expanded="false">☰ Secciones del panel</button>
