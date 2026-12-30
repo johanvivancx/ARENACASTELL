@@ -18,9 +18,11 @@
     <link rel="icon" href="../assets/favicon-arena-castell.png" type="image/png" />
     <!-- Estilos principales del sitio -->
     <link rel="stylesheet" href="../assets/styles.css?v=movil-chaca-5" />
-    <link rel="stylesheet" href="../assets/site-refined.css?v=20261112-actividad-equipo" />
+    <link rel="stylesheet" href="../assets/site-refined.css?v=20261230-actividad" />
+    <link rel="stylesheet" href="../assets/equipo.css?v=20261229-fotos" />
+    <link rel="stylesheet" href="../assets/actividad.css?v=20261230" />
     <!-- Funciones principales del sitio -->
-    <script src="../assets/app.js?v=20261112-actividad-equipo" defer></script>
+    <script src="../assets/app.js?v=20261230-actividad" defer></script>
   </head>
 
   <body data-page="history">
@@ -84,18 +86,16 @@
     <!-- Contenido principal -->
     <main id="contenido">
       <!-- Título de la página -->
-      <div class="page-intro container">
+      <div class="actividad-intro container">
         <!-- Ruta de navegación -->
         <nav class="breadcrumb" aria-label="Ruta de navegación">
           <a href="../index.html">Inicio</a>
           <span aria-hidden="true">/</span>
-          <span>Tus momentos en la cancha.</span>
+          <span>Mi actividad</span>
         </nav>
 
-        <h1>Tus momentos en la cancha.</h1>
-        <p>
-          Reservas, inscripciones y comprobantes. Todo el historial de tu cuenta, en un solo lugar.
-        </p>
+        <h1>Mi actividad</h1>
+        <p id="activity-greeting">Tus equipos, reservas y pagos.</p>
       </div>
 
       <!-- Historial del cliente -->
@@ -114,42 +114,53 @@
         <!-- Mensajes del formulario -->
         <div id="form-message" role="alert" tabindex="-1" hidden></div>
 
-        <div class="tabs" aria-label="Filtrar actividad">
-          <button type="button" data-filter="TODOS" aria-pressed="true">Toda mi actividad</button>
-
+        <div class="actividad-filtros" role="group" aria-label="Filtrar actividad">
+          <button type="button" data-filter="TODOS" aria-pressed="true">Todo</button>
+          <button type="button" data-filter="TORNEO" aria-pressed="false">Equipos</button>
           <button type="button" data-filter="RESERVA" aria-pressed="false">Reservas</button>
-
-          <button type="button" data-filter="TORNEO" aria-pressed="false">Mis equipos y torneos</button>
-
           <button type="button" data-filter="ESCUELA" aria-pressed="false">Súper Chaca</button>
         </div>
 
-        <!-- Lista de operaciones -->
-        <div id="history-list" aria-live="polite">
-          <p class="loading">Cargando tu actividad…</p>
-        </div>
+        <div class="actividad-zona">
+          <!-- Operaciones, equipos y alumnos -->
+          <div class="actividad-lista">
+            <p class="loading" id="activity-loading">Cargando tu actividad…</p>
 
-        <div class="section">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">ESCUELA SÚPER CHACA</p>
-              <h2>Mis mensualidades</h2>
-            </div>
+            <section id="activity-pending" aria-labelledby="pending-title" hidden>
+              <div class="actividad-titulo"><h2 id="pending-title">Por completar</h2></div>
+              <div id="pending-list"></div>
+            </section>
 
-            <p>Consulta el período actual o paga una mensualidad pendiente. Valor mensual: $30. El primer mes está incluido en la inscripción de $65.</p>
+            <section data-section="TORNEO" aria-labelledby="teams-title" hidden>
+              <div class="actividad-titulo">
+                <h2 id="teams-title">Mis equipos</h2>
+                <a href="torneos.html">Ver torneos</a>
+              </div>
+              <div id="team-list"></div>
+            </section>
+
+            <section data-section="RESERVA" aria-labelledby="bookings-title" hidden>
+              <div class="actividad-titulo">
+                <h2 id="bookings-title">Mis reservas</h2>
+                <a href="reservas.html">Reservar la cancha</a>
+              </div>
+              <div id="booking-list"></div>
+            </section>
+
+            <section data-section="ESCUELA" aria-labelledby="school-title" hidden>
+              <div class="actividad-titulo">
+                <h2 id="school-title">Escuela Súper Chaca</h2>
+                <a href="informacion_super_chaca.html">Inscribir a un alumno</a>
+              </div>
+              <div id="school-list"></div>
+            </section>
           </div>
 
-          <div id="school-list"></div>
-        </div>
-
-        <div>
-          <p class="eyebrow">TUS NOTIFICACIONES</p>
-          <h2>Avisos y comprobantes</h2>
-          <p class="small-text muted">
-            Consulta los avisos relacionados con tus reservas, inscripciones y pagos registrados.
-          </p>
-
-          <div id="mail-list"></div>
+          <!-- Avisos enviados al cliente -->
+          <aside class="actividad-avisos" aria-labelledby="mail-title">
+            <h2 id="mail-title">Avisos</h2>
+            <div id="mail-list"></div>
+          </aside>
         </div>
       </section>
     </main>

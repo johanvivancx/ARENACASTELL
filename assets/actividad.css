@@ -1,0 +1,140 @@
+/* Mi actividad: equipos, reservas, escuela y avisos del cliente */
+body[data-page="history"] {
+  --font: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --borde: #2f3536;
+  --suave: #b4bbba;
+  --metal: #d5dde6;
+}
+body[data-page="history"] main { font-family: var(--font); }
+body[data-page="history"] main [hidden] { display: none; }
+
+.actividad-intro { padding: 30px 0 26px; }
+.actividad-intro .breadcrumb { margin-bottom: 22px; }
+.actividad-intro h1 { margin: 0 0 10px; font-family: var(--font); font-size: clamp(34px, 4.4vw, 54px); font-stretch: 112%; font-weight: 620; letter-spacing: -.025em; line-height: 1.05; }
+.actividad-intro p { margin: 0; color: var(--suave); font-size: 17px; line-height: 1.6; }
+
+/* Filtros */
+.actividad-filtros { display: flex; gap: 6px 28px; overflow-x: auto; border-bottom: 1px solid var(--borde); scrollbar-width: none; }
+.actividad-filtros button {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--suave);
+  font: 550 16px/1 var(--font);
+  cursor: pointer;
+}
+.actividad-filtros button:hover { color: #fff; }
+.actividad-filtros button[aria-pressed="true"] { border-color: #e6cc91; color: #fff; }
+.actividad-filtros button:focus-visible { outline: 2px solid #e6cc91; outline-offset: -4px; }
+
+/* Distribución */
+.actividad-zona { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 320px); gap: 40px clamp(32px, 4vw, 60px); align-items: start; padding-top: 32px; }
+.actividad-lista { display: grid; gap: 44px; min-width: 0; }
+.actividad-titulo { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.actividad-titulo h2, .actividad-avisos h2 { margin: 0; font-family: var(--font); font-size: 23px; font-weight: 640; letter-spacing: -.015em; }
+.actividad-titulo a { padding-block: 10px; color: #e6cc91; font-size: 15px; font-weight: 550; text-underline-offset: 4px; }
+.actividad-vacio { margin: 0; padding: 20px 0; border-top: 1px solid var(--borde); color: var(--suave); font-size: 15px; line-height: 1.6; }
+
+/* Equipo: usa los mismos colores que su página */
+.mi-equipo {
+  --borde: #33445a;
+  --suave: #b3bfcc;
+  --metal: #d5dde6;
+  --tela: #1f5a9c;
+  --tela-luz: #dfe8f1;
+  --titulo: var(--font);
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: linear-gradient(150deg, #16365c 0%, #0f2036 58%, #0b131f 100%);
+}
+.mi-equipo-femenino {
+  --borde: #57303f;
+  --suave: #d6c3ca;
+  --metal: #e6cc91;
+  --tela: #a3205a;
+  --tela-luz: #f2dba6;
+  --titulo: "Bodoni Moda", Georgia, serif;
+  background: linear-gradient(150deg, #57193a 0%, #2e1022 58%, #160910 100%);
+}
+.mi-equipo + .mi-equipo { margin-top: 18px; }
+.mi-equipo-cabeza { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 22px; align-items: center; padding: clamp(20px, 3vw, 32px) clamp(20px, 3vw, 32px) 20px; }
+.mi-equipo-logo { display: block; width: 96px; height: 96px; object-fit: contain; }
+.mi-equipo-inicial { display: grid; place-items: center; border: 1.5px dashed var(--metal); border-radius: 14px; background: rgba(0, 0, 0, .2); color: var(--metal); font: 600 46px/1 var(--titulo); }
+.mi-equipo-datos p { margin: 0; color: var(--metal); font-size: 15px; line-height: 1.5; }
+.mi-equipo-datos .mi-equipo-fecha { color: #eee9eb; }
+.mi-equipo h3 { margin: 4px 0 8px; font-family: var(--titulo); font-size: clamp(29px, 3.6vw, 46px); font-weight: 620; letter-spacing: -.02em; line-height: 1.05; overflow-wrap: anywhere; }
+.mi-equipo-conteo { align-self: end; margin: 0; color: #eee9eb; font-size: 15px; white-space: nowrap; }
+.mi-equipo-conteo strong { color: var(--metal); font-size: 54px; font-stretch: 114%; font-weight: 640; letter-spacing: -.04em; line-height: .8; font-variant-numeric: lining-nums tabular-nums; }
+.mi-equipo-camisetas { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 6px clamp(20px, 3vw, 32px) 24px; }
+.mi-equipo-camisetas > span:not(.mi-equipo-mas), .mi-equipo-camisetas > a { display: block; width: 58px; }
+.mi-equipo-camisetas > a .camiseta { margin: 0; }
+.mi-equipo-camisetas > a .camiseta-tela { stroke: var(--metal); }
+.mi-equipo-camisetas > a:hover .camiseta-tela { fill: rgba(255, 255, 255, .1); }
+.mi-equipo-mas { color: var(--suave); font-size: 15px; }
+.mi-equipo-pie { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 18px clamp(20px, 3vw, 32px); border-top: 1px solid var(--borde); background: rgba(0, 0, 0, .22); }
+.mi-equipo-pie .btn { border-color: var(--metal); background: var(--metal); color: #17100a; font-size: 15px; }
+.mi-equipo-pie .btn:hover { filter: brightness(1.08); }
+.mi-equipo-pie .text-link { padding-block: 10px; color: #fff; font-size: 15px; }
+.mi-equipo-pie p { margin: 0 0 0 auto; color: var(--suave); font-size: 15px; }
+
+/* Reservas y pagos */
+.movimiento { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 18px 0; border-top: 1px solid var(--borde); }
+.movimiento-dia { margin: 0; color: var(--suave); font-size: 14px; line-height: 1.2; text-align: center; }
+.movimiento-dia strong { display: block; color: #fff; font-size: 31px; font-weight: 620; letter-spacing: -.03em; line-height: 1; font-variant-numeric: lining-nums; }
+.movimiento h3, .alumno h3 { margin: 0 0 4px; font-family: var(--font); font-size: 18px; font-weight: 600; line-height: 1.35; letter-spacing: -.005em; overflow-wrap: anywhere; }
+.movimiento-datos p, .alumno p { margin: 0; color: var(--suave); font-size: 15px; line-height: 1.5; }
+.movimiento-datos .movimiento-estado, .alumno .alumno-estado { margin-top: 4px; color: #f0d58f; font-weight: 550; }
+.movimiento-pago { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; text-align: right; }
+.movimiento-pago strong { font-size: 18px; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.movimiento-pago .text-link { padding-block: 8px; font-size: 15px; }
+.movimiento-pago .btn { font-size: 15px; }
+.movimiento-pasado .movimiento-dia strong, .movimiento-pasado h3 { color: #c3c9c8; }
+#activity-pending { padding: 22px clamp(18px, 2.4vw, 26px) 6px; border: 1px solid #6d5a2c; border-radius: 18px; background: #1d1910; }
+#activity-pending .movimiento { border-color: #453a20; }
+
+/* Alumnos */
+.alumno { display: flex; flex-wrap: wrap; gap: 18px 30px; align-items: flex-end; justify-content: space-between; padding: 20px 0; border-top: 1px solid var(--borde); }
+.alumno > div { flex: 1 1 260px; }
+.alumno form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.alumno .field { margin: 0; }
+.alumno .field label { font-size: 14px; }
+.alumno .field input { min-height: 49px; font-size: 16px; }
+
+/* Desplegables */
+.actividad-mas > summary { display: flex; align-items: center; min-height: 48px; border-top: 1px solid var(--borde); color: #e6cc91; font-size: 15px; font-weight: 550; cursor: pointer; }
+.actividad-mas > summary::before { content: "+"; width: 22px; font-size: 20px; font-weight: 400; }
+.actividad-mas[open] > summary::before { content: "−"; }
+
+/* Avisos */
+.actividad-avisos { padding-left: clamp(24px, 3vw, 36px); border-left: 1px solid var(--borde); }
+.actividad-avisos h2 { margin-bottom: 14px; }
+.aviso { border-top: 1px solid var(--borde); }
+.aviso summary { display: grid; gap: 4px; padding: 14px 0; list-style: none; cursor: pointer; }
+.aviso summary::-webkit-details-marker { display: none; }
+.aviso summary strong { font-size: 15px; font-weight: 550; line-height: 1.4; }
+.aviso summary:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.aviso summary span { color: var(--suave); font-size: 14px; }
+.aviso p { margin: 0 0 18px; color: #d8dcdb; font-size: 15px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+
+@media (max-width: 960px) {
+  .actividad-zona { grid-template-columns: minmax(0, 1fr); }
+  .actividad-avisos { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 600px) {
+  .actividad-intro { padding: 20px 0 18px; }
+  .actividad-filtros { gap: 22px; }
+  .actividad-zona { padding-top: 24px; }
+  .mi-equipo-cabeza { grid-template-columns: 72px minmax(0, 1fr); gap: 16px; }
+  .mi-equipo-logo { width: 72px; height: 72px; }
+  .mi-equipo-inicial { font-size: 36px; }
+  .mi-equipo-conteo { grid-column: 1 / -1; }
+  .mi-equipo-camisetas > span:not(.mi-equipo-mas), .mi-equipo-camisetas > a { width: 50px; }
+  .mi-equipo-pie .btn { flex: 1 1 100%; }
+  .mi-equipo-pie p { margin-left: 0; }
+  .movimiento { grid-template-columns: 46px minmax(0, 1fr); gap: 14px; }
+  .movimiento-pago { grid-column: 2; flex-flow: row wrap; gap: 4px 18px; align-items: center; justify-content: space-between; text-align: left; }
+}

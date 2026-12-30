@@ -945,9 +945,16 @@ def historial(conn, uid):
     return {
         "ordenes": conn.execute(
             """SELECT o.*,e.id AS equipo_id,e.nombre AS equipo_nombre,
-            t.nombre AS torneo_nombre,t.max_jugadores,
-            (SELECT count(*)::integer FROM jugadores j WHERE j.equipo_id=e.id) AS jugadores_registrados
+            t.nombre AS torneo_nombre,t.max_jugadores,t.fecha_inicio,
+            (SELECT count(*)::integer FROM jugadores j WHERE j.equipo_id=e.id) AS jugadores_registrados,
+            (SELECT array_agg(j.numero_camiseta ORDER BY j.numero_camiseta) FROM jugadores j
+              WHERE j.equipo_id=e.id AND j.numero_camiseta IS NOT NULL) AS dorsales,
+            (SELECT count(*)::integer FROM equipo_imagenes i
+              WHERE i.equipo_id=e.id AND i.jugador_id IS NOT NULL) AS fotos,
+            (SELECT i.id FROM equipo_imagenes i WHERE i.equipo_id=e.id AND i.jugador_id IS NULL) AS logo_id,
+            r.inicio AS reserva_inicio,r.fin AS reserva_fin,r.tipo_evento
             FROM ordenes o
+            LEFT JOIN reservas r ON r.orden_id=o.id
             LEFT JOIN equipos e ON e.orden_id=o.id
             LEFT JOIN torneos t ON t.id=e.torneo_id
             WHERE o.usuario_id=%s AND o.estado<>'CANCELADA' ORDER BY o.creado_en DESC""",

@@ -935,52 +935,162 @@ function fillProfile() {
     .toUpperCase();
 }
 
-// Dibuja el historial filtrado
+// Tarjeta del equipo: logo, camisetas registradas y lo que falta
+function teamCard(o) {
+  const women = /femenin/i.test(o.torneo_nombre || "");
+  const word = women ? "jugadora" : "jugador";
+  const total = o.jugadores_registrados || 0;
+  const limit = o.max_jugadores || 20;
+  const days = Math.round((Date.parse(o.fecha_inicio) - Date.parse(catalog.hoy)) / 864e5);
+  const open = days > 0;
+  const link = `${pageHref("mi_equipo.html")}?equipo=${o.equipo_id}`;
+  const numbers = o.dorsales || [];
+  const shown = numbers.slice(0, 7);
+  const photos = total - (o.fotos || 0);
+  const missing = [
+    o.logo_id ? "" : "el logo",
+    photos > 0 ? `${photos} ${photos === 1 ? "foto" : "fotos"}` : "",
+  ].filter(Boolean);
+  const when = open
+    ? `Empieza el ${dates(o.fecha_inicio)}, ${days === 1 ? "falta 1 día" : `faltan ${days} días`}`
+    : `Empezó el ${dates(o.fecha_inicio)}`;
+  return `<article class="mi-equipo${women ? " mi-equipo-femenino" : ""}">
+    <div class="mi-equipo-cabeza">
+      ${o.logo_id
+        ? `<img class="mi-equipo-logo" src="${teamImage(o.equipo_id, o.logo_id)}" alt="Logo de ${esc(o.equipo_nombre)}" width="96" height="96" />`
+        : `<span class="mi-equipo-logo mi-equipo-inicial" aria-hidden="true">${esc((o.equipo_nombre || "E").trim()[0].toLocaleUpperCase("es"))}</span>`}
+      <div class="mi-equipo-datos">
+        <p>${esc(o.torneo_nombre || o.descripcion)}</p>
+        <h3>${esc(o.equipo_nombre || "Mi equipo")}</h3>
+        <p class="mi-equipo-fecha">${esc(when)}</p>
+      </div>
+      <p class="mi-equipo-conteo"><strong>${esc(total)}</strong> de ${esc(limit)} ${word}${limit === 1 ? "" : women ? "s" : "es"}</p>
+    </div>
+    ${shown.length || open ? `<div class="mi-equipo-camisetas">
+      ${shown.map((n) => `<span>${shirt(n)}</span>`).join("")}
+      ${total > shown.length ? `<span class="mi-equipo-mas">y ${total - shown.length} más</span>` : ""}
+      ${open && total < limit ? `<a class="percha-libre" href="${link}" aria-label="Agregar ${word}">${shirt("+")}</a>` : ""}
+    </div>` : ""}
+    <div class="mi-equipo-pie">
+      <a class="btn" href="${link}">${open && total < limit ? `Agregar ${word}${women ? "s" : "es"}` : "Ver mi equipo"}</a>
+      <a class="text-link" href="${pageHref("confirmacion.html")}?orden=${o.id}">Ver inscripción${Number(o.monto) === 0 ? " gratuita" : ` · ${esc(money(o.monto))}`}</a>
+      ${open && total && missing.length ? `<p>Falta subir ${missing.join(" y ")}.</p>` : ""}
+    </div>
+  </article>`;
+}
+
+// Partes de la fecha de una reserva en hora de Ecuador
+const bookingPart = (value, options) =>
+  new Intl.DateTimeFormat("es-EC", { timeZone: "America/Guayaquil", ...options }).format(new Date(value));
+
+// Fila de una operación: reserva, pago de la escuela o algo pendiente
+function orderRow(o) {
+  const paid = o.estado === "PAGADA";
+  const method = paid ? "" : o.metodo_previsto;
+  const free = Number(o.monto) === 0;
+  const [state, action] = paid
+    ? ["", free ? "Ver inscripción" : "Ver comprobante"]
+    : method === "TRANSFERENCIA"
+      ? ["Estamos revisando tu transferencia", "Ver revisión"]
+      : method === "EFECTIVO"
+        ? ["Paga en efectivo en la cancha", "Ver pago en cancha"]
+        : o.motivo_rechazo_transferencia
+          ? [`Transferencia rechazada: ${o.motivo_rechazo_transferencia}`, "Corregir el pago"]
+          : ["Falta el pago", "Continuar al pago"];
+  const href = `${pageHref(paid || method ? "confirmacion.html" : "pagos.html")}?orden=${o.id}`;
+  const booking = o.tipo === "RESERVA" && o.reserva_inicio;
+  const past = booking && new Date(o.reserva_fin) < new Date();
+  const manual = o.descripcion.startsWith("Reserva manual");
+  const title = booking && !manual
+    ? { HORA: "Reserva de cancha", EVENTO: "Evento", CUMPLEANOS: "Cumpleaños" }[o.tipo_evento] || "Reserva de cancha"
+    : o.tipo === "TORNEO" && o.equipo_nombre ? `${o.equipo_nombre}, ${o.torneo_nombre}` : o.descripcion;
+  const hour = { hour: "numeric", minute: "2-digit" };
+  const detail = booking
+    ? `${bookingPart(o.reserva_inicio, { weekday: "long" })}, ${bookingPart(o.reserva_inicio, hour)} a ${bookingPart(o.reserva_fin, hour)}`
+    : `${kinds[o.tipo]}, ${dates(o.creado_en)}`;
+  const day = booking ? o.reserva_inicio : o.creado_en;
+  return `<article class="movimiento${past ? " movimiento-pasado" : ""}${paid ? "" : " movimiento-pendiente"}">
+    <p class="movimiento-dia" aria-hidden="true"><strong>${esc(bookingPart(day, { day: "numeric" }))}</strong>${esc(bookingPart(day, { month: "short" }).replace(".", ""))}</p>
+    <div class="movimiento-datos">
+      <h3>${esc(title)}</h3>
+      <p>${booking ? `<span class="solo-lectores">${esc(dates(day))}, </span>` : ""}${esc(detail)}${past ? ". Ya se jugó" : ""}</p>
+      ${state ? `<p class="movimiento-estado">${esc(state)}</p>` : ""}
+    </div>
+    <div class="movimiento-pago">
+      <strong>${free ? "Sin costo" : esc(money(o.monto))}</strong>
+      <a class="${paid || method ? "text-link" : "btn"}" href="${href}">${action}</a>
+    </div>
+  </article>`;
+}
+
+// Alumno de la escuela con su mensualidad
+function studentCard(sc) {
+  const active = sc.estado_visible === "ACTIVA";
+  const month = (value) => bookingPart(`${value.slice(0, 7)}-15T12:00:00-05:00`, { month: "long", year: "numeric" });
+  const status = active
+    ? sc.mes_actual_pagado ? "Mes actual pagado" : "Mes actual pendiente"
+    : sc.estado_visible === "RETIRADO" ? "Retirado" : sc.estado_visible === "PENDIENTE" ? "Falta el pago inicial" : "";
+  return `<article class="alumno">
+    <div>
+      <h3>${esc(sc.alumno)}</h3>
+      <p>${esc(sc.categoria)}${sc.ultimo_periodo ? `. Último mes pagado: ${esc(month(sc.ultimo_periodo))}` : ""}</p>
+      ${status ? `<p class="alumno-estado" data-tipo="${active && sc.mes_actual_pagado ? "good" : ""}">${status}</p>` : ""}
+      ${sc.estado_visible === "RETIRADO" ? "<p>Sus pagos anteriores se conservan.</p>" : ""}
+    </div>
+    ${active ? `<form method="post" data-renew="${sc.id}">
+      <div class="field"><label for="period-${sc.id}">Mes a pagar</label><input id="period-${sc.id}" name="periodo" type="month" value="${catalog.hoy.slice(0, 7)}" min="${sc.fecha_inscripcion.slice(0, 7)}" max="${nextMonth(catalog.hoy)}" required></div>
+      <button type="submit" class="btn${sc.mes_actual_pagado ? " secondary" : ""}">Pagar ${esc(priceLabel(catalog.mensualidad || 30))}</button>
+    </form>` : ""}
+  </article>`;
+}
+
+// Muestra las secciones del filtro elegido
 function renderHistory(filter = "TODOS") {
-  const rows = historyData.ordenes.filter(
-    (o) =>
-      filter === "TODOS" ||
-      o.tipo === filter ||
-      (filter === "ESCUELA" && o.tipo === "MENSUALIDAD"),
+  const kind = (o) => (o.tipo === "MENSUALIDAD" ? "ESCUELA" : o.tipo);
+  const pending = historyData.ordenes.filter(
+    (o) => o.estado !== "PAGADA" && (filter === "TODOS" || kind(o) === filter),
   );
-  $("#history-list").innerHTML = rows.length
-    ? rows
-        .map((o) => {
-          const paid = o.estado === "PAGADA";
-          const cash = o.estado === "PENDIENTE" && o.metodo_previsto === "EFECTIVO";
-          const transfer = o.estado === "PENDIENTE" && o.metodo_previsto === "TRANSFERENCIA";
-          const free = o.tipo === "TORNEO" && Number(o.monto) === 0;
-          const href = pageHref(paid || cash || transfer ? "confirmacion.html" : "pagos.html");
-          if (o.tipo === "TORNEO" && o.equipo_id && paid) {
-            return `<article class="history-item tournament-team-card">
-              <div class="tournament-team-identity">
-                <div class="tournament-team-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4m-4 3v5m-4 0h8" /></svg></div>
-                <div class="tournament-team-copy">
-                  <div class="tournament-team-kicker"><span>MI EQUIPO EN TORNEOS</span><span class="tag good">Confirmado</span></div>
-                  <h3>${esc(o.equipo_nombre || "Mi equipo")}</h3>
-                  <dl class="tournament-team-details">
-                    <div><dt>Torneo</dt><dd>${esc(o.torneo_nombre || o.descripcion)}</dd></div>
-                    <div><dt>Jugadores</dt><dd>${esc(o.jugadores_registrados || 0)} de ${esc(o.max_jugadores || 20)} registrados</dd></div>
-                    <div><dt>Inscripción</dt><dd>${free ? "Gratuita" : esc(money(o.monto))} · ${esc(dates(o.creado_en))}</dd></div>
-                  </dl>
-                </div>
-              </div>
-              <div class="tournament-team-actions">
-                <a class="btn" href="${pageHref("mi_equipo.html")}?equipo=${o.equipo_id}">Gestionar mi equipo</a>
-                <a class="text-link" href="${href}?orden=${o.id}">Ver inscripción</a>
-              </div>
-            </article>`;
-          }
-          return `<article class="history-item"><div><span class="tag ${paid ? "good" : "gold"}">${paid ? "Confirmado" : transfer ? "Transferencia en revisión" : cash ? "Efectivo pendiente en cancha" : o.motivo_rechazo_transferencia ? "Transferencia rechazada" : "Pendiente de pago"}</span><h3>${esc(o.descripcion)}</h3><p>${esc(kinds[o.tipo])} · ${esc(dates(o.creado_en))}</p>${o.motivo_rechazo_transferencia ? `<p>${esc(o.motivo_rechazo_transferencia)}</p>` : ""}</div><div class="history-price"><strong>${free ? "Sin costo" : esc(money(o.monto))}</strong><div class="actions"><a class="btn small secondary" href="${href}?orden=${o.id}">${free ? "Ver inscripción" : paid ? "Ver comprobante" : transfer ? "Ver revisión" : cash ? "Ver pago en cancha" : "Continuar al pago"}</a>${o.equipo_id && paid ? `<a class="text-link" href="${pageHref("mi_equipo.html")}?equipo=${o.equipo_id}">Gestionar equipo</a>` : ""}</div></div></article>`;
-        })
-        .join("")
-    : `<div class="empty-state"><h3>Aquí comienza tu historia.</h3><p>No tienes operaciones en esta sección.</p><a class="btn" href="${pageHref("reservas.html")}">Explorar reservas</a></div>`;
+  $("#activity-pending").hidden = !pending.length;
+  $("#pending-list").innerHTML = pending.map(orderRow).join("");
+  $$("[data-section]").forEach((section) => {
+    section.hidden = filter !== "TODOS" && section.dataset.section !== filter;
+  });
 }
 
 // Carga la actividad personal
 async function loadHistory() {
+  if (!session.usuario) {
+    $("#activity-loading").hidden = true;
+    $(".actividad-filtros").hidden = true;
+    $(".actividad-avisos").hidden = true;
+  }
   needUser();
   historyData = await api("/history");
+  $("#activity-loading").hidden = true;
+  $("#activity-greeting").textContent = `Hola, ${session.usuario.nombre.split(" ")[0]}. Aquí están tus equipos, reservas y pagos.`;
+  const paid = historyData.ordenes.filter((o) => o.estado === "PAGADA");
+  const teams = paid.filter((o) => o.tipo === "TORNEO");
+  const now = new Date();
+  const next = (o) => o.reserva_fin && new Date(o.reserva_fin) >= now;
+  const bookings = paid.filter((o) => o.tipo === "RESERVA").sort((a, b) =>
+    next(a) !== next(b)
+      ? next(a) ? -1 : 1
+      : (new Date(a.reserva_inicio) - new Date(b.reserva_inicio)) * (next(a) ? 1 : -1));
+  const fees = paid.filter((o) => ["ESCUELA", "MENSUALIDAD"].includes(o.tipo));
+  // Muestra las primeras filas y guarda el resto en un desplegable
+  const rows = (items, label) =>
+    items.slice(0, 4).map(orderRow).join("") +
+    (items.length > 4 ? `<details class="actividad-mas"><summary>${label} (${items.length - 4})</summary>${items.slice(4).map(orderRow).join("")}</details>` : "");
+  $("#team-list").innerHTML = teams.length
+    ? teams.map((o) => (o.equipo_id ? teamCard(o) : orderRow(o))).join("")
+    : '<p class="actividad-vacio">Todavía no tienes un equipo confirmado.</p>';
+  $("#booking-list").innerHTML = bookings.length
+    ? rows(bookings, "Ver las demás reservas")
+    : '<p class="actividad-vacio">Todavía no tienes reservas confirmadas.</p>';
+  $("#school-list").innerHTML = historyData.escuela.length
+    ? historyData.escuela.map(studentCard).join("") +
+      (fees.length ? `<details class="actividad-mas"><summary>Ver pagos de la escuela (${fees.length})</summary>${fees.map(orderRow).join("")}</details>` : "")
+    : `<p class="actividad-vacio">Todavía no tienes alumnos inscritos. La inscripción cuesta $65 e incluye el primer mes; después son ${esc(priceLabel(catalog.mensualidad || 30))} al mes.</p>`;
   renderHistory();
   $$("[data-filter]").forEach((button) =>
     button.addEventListener("click", () => {
@@ -990,14 +1100,6 @@ async function loadHistory() {
       renderHistory(button.dataset.filter);
     }),
   );
-  $("#school-list").innerHTML = historyData.escuela.length
-    ? historyData.escuela
-        .map(
-          (sc) =>
-            `<article class="panel"><h3>${esc(sc.alumno)} · ${esc(sc.categoria)}</h3><p class="small-text muted">${esc(sc.estado_visible || sc.estado)} · ${sc.cuotas_pagadas} mensualidades pagadas · Último período: ${esc(dates(sc.ultimo_periodo))}</p><span class="tag ${sc.mes_actual_pagado ? "good" : "gold"}">${sc.mes_actual_pagado ? "Mes actual pagado" : "Mes actual pendiente"}</span>${sc.estado_visible === "RETIRADO" ? '<p class="small-text muted">Alumno retirado. Sus pagos anteriores se conservan.</p>' : sc.estado === "ACTIVA" ? `<form method="post" data-renew="${sc.id}"><div class="form-grid"><div class="field"><label for="period-${sc.id}">Período a pagar</label><input id="period-${sc.id}" name="periodo" type="month" value="${catalog.hoy.slice(0, 7)}" min="${sc.fecha_inscripcion.slice(0, 7)}" max="${nextMonth(catalog.hoy)}" required></div></div><div class="form-actions"><button type="submit" class="btn small">Pagar mensualidad · ${money(catalog.mensualidad || 30)}</button></div></form>` : '<p class="small-text muted">Completa el pago inicial desde tu actividad para activar la inscripción.</p>'}</article>`,
-        )
-        .join("")
-    : `<p class="muted small-text">Aún no tienes alumnos inscritos. <a href="${pageHref("informacion_super_chaca.html")}">Inscribir a un alumno</a>.</p>`;
   $$("[data-renew]").forEach((form) =>
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -1014,14 +1116,14 @@ async function loadHistory() {
       }
     }),
   );
-  $("#mail-list").innerHTML = historyData.correos.length
-    ? historyData.correos
-        .map(
-          (mail) =>
-            `<details class="mail-item"><summary>${esc(mail.asunto)} · ${esc(dates(mail.creado_en))} · ${esc(mailStates[mail.estado_envio] || "Aviso guardado")}</summary><p>${esc(mail.cuerpo)}</p></details>`,
-        )
-        .join("")
-    : '<p class="muted small-text">Los avisos aparecerán después de confirmar una operación.</p>';
+  const mails = historyData.correos.map(
+    (mail) =>
+      `<details class="aviso"><summary><strong>${esc(mail.asunto)}</strong><span>${esc(dates(mail.creado_en))}${mail.estado_envio === "ENVIADO" ? ", enviado a tu correo" : ""}</span></summary><p>${esc(mail.cuerpo)}</p></details>`,
+  );
+  $("#mail-list").innerHTML = mails.length
+    ? mails.slice(0, 5).join("") +
+      (mails.length > 5 ? `<details class="actividad-mas"><summary>Ver avisos anteriores (${mails.length - 5})</summary>${mails.slice(5).join("")}</details>` : "")
+    : '<p class="actividad-vacio">Aquí verás la confirmación de tus reservas, inscripciones y pagos.</p>';
 }
 
 // Calcula el siguiente período
